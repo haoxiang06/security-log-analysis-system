@@ -157,7 +157,6 @@ def chart_build_time(hash_rows):
         axis.set_xticklabels(["1万", "5万", "10万"])
     axes[0].set_ylabel("建索引耗时（秒）")
     axes[0].legend()
-    fig.suptitle("图 5-1 两种散列表的索引构建耗时（中位数，每点预热 1 次 + 3 次运行）", fontsize=11)
     save_figure(
         fig,
         "hash_build_time.png",
@@ -196,7 +195,6 @@ def chart_asl_vs_load(hash_rows, metric, ylabel, filename, title, use_minmax=Tru
         axis.set_ylabel(ylabel)
         axis.set_ylim(bottom=0)
         axis.legend()
-    fig.suptitle(title, fontsize=11)
     save_figure(fig, filename, ylabel, "N=10 万，纵轴为 2000 次查询的平均值；阴影为 3 次运行的极差。", HASH_RESULT_DIR / "hash_summary.csv")
 
 
@@ -214,7 +212,6 @@ def chart_collision_compare(hash_rows):
             )
     axis.set_xlabel("实际装填因子")
     axis.set_ylabel("成功查询平均关键字比较次数")
-    axis.set_title("图 5-4 受控碰撞对平均查找长度的影响（N=10 万）", fontsize=11)
     axis.legend(fontsize=8)
     save_figure(
         fig, "hash_collision_asl.png", "碰撞对ASL的影响",
@@ -236,7 +233,6 @@ def chart_query_time(hash_rows):
         axis.set_xlabel("实际装填因子")
         axis.set_ylabel("单次成功查询耗时（微秒）")
         axis.legend()
-    fig.suptitle("图 5-5 装填因子与成功查询平均耗时（N=10 万，2000 次查询）", fontsize=11)
     save_figure(
         fig, "hash_query_time.png", "装填因子与查询耗时",
         "计时范围只包含散列表查找，不含日志生成、CSV 读写与界面刷新。",
@@ -258,7 +254,6 @@ def chart_memory(hash_rows):
     axis.set_xticks([10000, 50000, 100000])
     axis.set_xticklabels(["1万", "5万", "10万"])
     axis.set_ylabel("索引峰值内存（KiB）")
-    axis.set_title("图 5-6 IP 索引的新增峰值内存（装填因子 0.50，不含日志本身）", fontsize=11)
     axis.legend()
     save_figure(
         fig, "hash_memory.png", "索引内存",
@@ -296,7 +291,6 @@ def chart_string(hash_unused, string_rows):
             axis.set_xticklabels(["128", "1024", "8192"])
         axes[0].set_ylabel(ylabel)
         axes[0].legend()
-        fig.suptitle(title, fontsize=11)
         save_figure(
             fig, filename, ylabel,
             "关键词存在于文本中；位置单位为 Python 字符下标；耗时中位数来自 3 次运行。",
@@ -325,7 +319,6 @@ def chart_keyword_length(string_rows):
         axis.set_xlabel("关键词长度（字符）")
     axes[0].set_ylabel("字符比较次数")
     axes[0].legend()
-    fig.suptitle("图 5-9 关键词长度对字符比较次数的影响（文本 8192 字符）", fontsize=11)
     save_figure(
         fig, "string_keyword_length.png", "关键词长度影响",
         "文本固定 8192 字符，关键词存在于文本中。",
@@ -352,7 +345,6 @@ def chart_ac(ac_rows, log_rows):
     axis.plot(pattern_counts, kmp_match, marker="s", linestyle="--", color=COLORS["KMP"], alpha=0.6, label="KMP 匹配")
     axis.set_xlabel("关键词数量")
     axis.set_ylabel("耗时（微秒）")
-    axis.set_title("图 5-10 多关键词：AC 一次扫描与逐关键词 KMP（文本 8192 字符）", fontsize=11)
     axis.legend(fontsize=8)
     save_figure(
         fig, "ac_vs_kmp.png", "AC与KMP多关键词对比",
@@ -375,8 +367,6 @@ def chart_ac(ac_rows, log_rows):
         axis.set_xticks(positions)
         axis.set_xticklabels(labels)
         axis.set_ylabel("耗时（毫秒）")
-        axis.set_title("图 5-11 真实日志端到端检索（%d 条日志，%d 个关键词）"
-                       % (log_rows[0]["n_logs"], log_rows[0]["pattern_count"]), fontsize=11)
         axis.legend()
         save_figure(
             fig, "log_search.png", "真实日志端到端检索",
@@ -398,7 +388,6 @@ def chart_resize(resize_rows):
     axis2.plot(xs, [row["load_factor"] for row in resize_rows], color="#C0392B", alpha=0.7, label="装填因子")
     axis2.set_ylabel("装填因子")
     axis2.grid(False)
-    axis.set_title("图 5-12 线性探测表动态扩容过程（起始容量 8）", fontsize=11)
     lines = axis.get_lines() + axis2.get_lines()
     axis.legend(lines, [line.get_label() for line in lines], loc="upper left", fontsize=8)
     save_figure(

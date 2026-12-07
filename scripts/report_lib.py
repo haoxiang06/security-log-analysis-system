@@ -122,14 +122,16 @@ def insert_heading(anchor, document, text, level=2):
 
 
 def insert_caption(anchor, document, text, size=10.5):
-    return insert_paragraph(
+    paragraph = insert_paragraph(
         anchor, document, text, size=size, indent=False, align="center", spacing=1.0,
         space_before=3, space_after=6,
     )
+    paragraph.paragraph_format.keep_together = True
+    return paragraph
 
 
 def insert_code_block(anchor, document, code, size=9):
-    """插入等宽字体的代码块，保留缩进，行距紧凑。"""
+    """插入等宽字体的代码块，保留换行与缩进，行距紧凑。"""
     paragraph = document.add_paragraph()
     anchor._p.addprevious(paragraph._p)
     paragraph.paragraph_format.line_spacing = 1.0
@@ -137,12 +139,12 @@ def insert_code_block(anchor, document, code, size=9):
     paragraph.paragraph_format.space_after = Pt(6)
     paragraph.paragraph_format.left_indent = Cm(0.4)
     lines = code.rstrip("\n").split("\n")
-    run = paragraph.add_run(lines[0])
-    set_run_font(run, size=size, cn=CODE_FONT, en=CODE_FONT)
-    for line in lines[1:]:
-        run.add_break()
-        extra = paragraph.add_run(line)
-        set_run_font(extra, size=size, cn=CODE_FONT, en=CODE_FONT)
+    previous = None
+    for index, line in enumerate(lines):
+        if index > 0:
+            previous.add_break()
+        previous = paragraph.add_run(line)
+        set_run_font(previous, size=size, cn="宋体", en="Courier New")
     return paragraph
 
 
@@ -152,6 +154,8 @@ def insert_picture(anchor, document, path, width_cm=15.0, caption=None):
     anchor._p.addprevious(paragraph._p)
     paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
     paragraph.paragraph_format.first_line_indent = Pt(0)
+    paragraph.paragraph_format.keep_together = True
+    paragraph.paragraph_format.keep_with_next = bool(caption)
     run = paragraph.add_run()
     run.add_picture(str(path), width=Cm(width_cm))
     if caption:
@@ -163,13 +167,17 @@ def insert_table(anchor, document, headers, rows, caption=None, widths_cm=None,
                  font_size=9, header_font_size=None, align_center=True):
     """在 anchor 前插入表格；返回表格对象。"""
     if caption:
-        insert_caption(anchor, document, caption)
+        caption_paragraph = insert_caption(anchor, document, caption)
+        caption_paragraph.paragraph_format.keep_with_next = True
     table = document.add_table(rows=1, cols=len(headers))
     table.style = "Table Grid"
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False if widths_cm else True
 
-    header_cells = table.rows[0].cells
+    header_row = table.rows[0]
+    tr_pr = header_row._tr.get_or_add_trPr()
+    tr_pr.append(tr_pr.makeelement(qn("w:tblHeader"), {}))
+    header_cells = header_row.cells
     for index, text in enumerate(headers):
         cell = header_cells[index]
         cell.text = ""
@@ -197,6 +205,12 @@ def insert_table(anchor, document, headers, rows, caption=None, widths_cm=None,
             for index, width in enumerate(widths_cm):
                 if index < len(row.cells):
                     row.cells[index].width = Cm(width)
+
+    # 禁止表格行跨页拆开
+    for row in table.rows:
+        tr_pr = row._tr.get_or_add_trPr()
+        cant_split = tr_pr.makeelement(qn("w:cantSplit"), {})
+        tr_pr.append(cant_split)
 
     anchor._p.addprevious(table._tbl)
     # 表格后补一个空段落，避免两张表粘在一起
