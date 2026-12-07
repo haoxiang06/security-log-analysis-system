@@ -1,0 +1,386 @@
+# 给 Codex 的项目交接（2026-12-07）
+
+> 这份文件写给接手本项目的 Codex。作者是 DeepSeek Harness（DSH），它已经完成首版全功能、
+> 一轮完整实验、Word 报告与零基础教学文档。下面所有内容都以**仓库里的真实文件**为准，
+> 没有“计划中的功能”被写成已完成。用户是零基础学生，需要你继续按课程要求补齐时间维度上的
+> 真实开发记录，并复核报告版式。
+
+---
+
+## 0. 一句话现状
+
+项目可运行、测试全绿（161 通过 / 1 跳过）、完整实验已跑完（72 组 / 288 次正式运行，187.7 秒）、
+报告 55 页已生成并做过 PDF 渲染抽查、GitHub 私有仓库已推送。**唯一硬缺口是“至少 4 个不同日期
+的 Git 提交”——目前只有 2026-12-07 一天。**
+
+---
+
+## 1. 项目位置、提交与远程
+
+| 项 | 值 |
+|---|---|
+| 项目根目录 | `C:\Users\xuhaoxiang\Desktop\大三上\算法与数据结构\安全日志分析系统` |
+| 课程目录（原件所在） | `C:\Users\xuhaoxiang\Desktop\大三上\算法与数据结构` |
+| 远程仓库（私有） | https://github.com/haoxiang06/security-log-analysis-system |
+| 分支 | `master`，跟踪 `origin/master` |
+| 当前 HEAD | `fb37bac`（2026-12-07 09:09） |
+| 工作区 | 干净，无未提交改动 |
+| Git 身份（仅本仓库） | `许浩翔 <187759246+haoxiang06@users.noreply.github.com>` |
+| 代理（仅本仓库） | `http.proxy/https.proxy = http://127.0.0.1:7897`，代理关闭时 push 会失败 |
+
+提交历史（全部在 2026-12-07 这一天）：
+
+```
+fb37bac 按真实提交记录重新生成报告 Git 表
+45a11d3 更新进度与交接：记录推送成功与当前提交
+6672bb6 生成 55 页 Word 设计报告、Windows 入口脚本与零基础教学文档
+26db881 完成五个界面页面、完整实验矩阵、真实图表与界面截图
+7a4501c 实现核心数据结构与算法：FNV-1a、双散列表、双索引、BF/KMP/AC、归并排序、统计筛查
+```
+
+> 注意：`docs/进度与交接.md` 里写的“最新提交 45a11d3”是它更新时的状态，不是当前 HEAD。
+
+---
+
+## 2. 环境、依赖与命令
+
+### 2.1 解释器
+
+- 本机已验证：`D:\anaconda\python.exe`（Python 3.12.4；Tkinter 8.6、Matplotlib 3.10.8、
+  python-docx 1.2.0、Pillow 12.3.0、pytest 7.4.4、pywin32）。
+- `PATH` 上的 `python` 是 `D:\Python\python.exe`（3.13.0），**缺少 python-docx**。
+- 所有 `.bat` 会调用 `scripts/_find_python.bat` 自动挑选满足依赖的解释器：
+  依次尝试 `%PYTHON%` → `%CONDA_PREFIX%\python.exe` → `python` → `py -3` →
+  `D:\anaconda\python.exe` → `%USERPROFILE%\anaconda3\python.exe`。
+- 手动指定：`set PYTHON=D:\anaconda\python.exe` 后再运行 `.bat`。
+
+### 2.2 依赖
+
+`requirements.txt`：`matplotlib>=3.5`、`python-docx>=1.0`、`Pillow>=9.0`、`pytest>=7.0`。
+NumPy 只是 Matplotlib 依赖，没有参与核心算法。
+
+### 2.3 入口与预期
+
+| 命令 | 作用 | 预期 |
+|---|---|---|
+| `启动程序.bat` | 打开 Tkinter 界面 | 最大化窗口，顶部显示“尚未载入日志” |
+| `运行测试.bat` | `python -m pytest tests -v` | **161 passed, 1 skipped**，约 7～8 秒 |
+| `复现实验.bat` | 环境检查→生成数据→pytest→散列表实验→字符串实验→扩容→绘图 | 约 3 分钟，`results/runs/reproduce_full_*.log` 末尾出现“复现成功” |
+| `生成报告.bat` | `python scripts/build_report.py` | 生成 `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx` |
+
+等价的纯命令行：
+
+```bat
+python app.py
+python -m pytest tests -v
+python scripts\run_all_experiments.py
+python scripts\generate_data.py --demo
+python scripts\make_charts.py
+python scripts\build_report.py
+python scripts\capture_screenshots.py
+```
+
+单项实验：
+
+```bat
+python scripts\run_hash_experiments.py            :: 完整散列表矩阵，约 166 秒
+python scripts\run_hash_experiments.py --quick    :: 冒烟，结果写 results\quick\
+python scripts\run_string_experiments.py          :: BF/KMP 矩阵 + AC + 端到端
+python scripts\run_resize_demo.py                 :: 动态扩容演示
+```
+
+---
+
+## 3. 文件地图
+
+### 3.1 核心（`core/`，全部手写，禁止换成 dict/set/内置排序）
+
+| 文件 | 职责 | 你要注意的点 |
+|---|---|---|
+| `config.py` | 路径、事件类型、种子、默认装填因子 | 路径都相对项目根，不写死本机路径 |
+| `hashfn.py` | 64 位 FNV-1a + splitmix 收尾混淆 + 弱散列模式 | 弱散列只用于碰撞实验 |
+| `hashtable.py` | 线性探测、链地址、指标 `HashMetrics` | `_locate` 是核心；墓碑、回绕、容量耗尽都在这里 |
+| `logmodel.py` | `LogRecord`、CSV 校验读写 | 错误行号用 `reader.line_num` |
+| `logindex.py` | IP/用户双索引 | `enable_user_index` 实验时关掉用户表 |
+| `logstore.py` | 日志列表 + 编号索引 + 双索引同步 | `remove_record` 三处同步 |
+| `stringmatch.py` | BF、KMP 前缀表、`KMPMatcher` | 比较次数口径在文件头注释 |
+| `charmap.py` | 链地址字符映射（AC 用） | 单字符键、开销小 |
+| `ac.py` | AC 自动机 | 构建后物化转移表；表过大退回 fail 链 |
+| `sorting.py` | 自底向上归并排序 + 比较器 | 排名并列规则在 `rank_compare` |
+| `stats.py` | 统计、阈值筛查、导出 | 五条规则，原因合并 |
+| `dataset.py` | 模拟日志与查询集合 | 热点占 80%、受控碰撞只改散列模式 |
+| `experiments.py` | 实验矩阵、计时、内存、CSV 读写 | 41 KB，最核心也最容易改坏 |
+
+### 3.2 界面（`ui/` + `app.py`）
+
+| 文件 | 职责 |
+|---|---|
+| `app.py` | 主窗口、五个 Tab、`TaskRunner`（队列 + `after` 轮询） |
+| `ui/common.py` | `scaled_px`（DPI 换算）、`make_treeview`、`ImagePanel`、`show_text_dialog`、`show_table_dialog` |
+| `ui/page_logs.py` | 日志管理（演示、生成、导入、导出、分页、删除、详情） |
+| `ui/page_index.py` | 索引重建、状态、按 IP/用户查询、按编号删除 |
+| `ui/page_search.py` | BF/KMP/AC 检索、三算法对比对话框 |
+| `ui/page_stats.py` | 阈值、排名、待核查、导出、柱状图 + 饼图 |
+| `ui/page_experiment.py` | 界面内跑实验、载入完整 CSV、看已有图表 |
+
+### 3.3 脚本（`scripts/`）
+
+| 文件 | 用途 |
+|---|---|
+| `generate_data.py` | `--demo`（纳入版本库）/ `--matrix`（不纳入）/ `--count ...` |
+| `run_hash_experiments.py` / `run_string_experiments.py` | 单项实验入口 |
+| `run_resize_demo.py` | 扩容演示 + 校验 JSON |
+| `run_all_experiments.py` | 总控，非 0 退出表示未完成 |
+| `make_charts.py` | 12 张报告图（**故意不带“图 5-x”总标题**，图号由报告统一编排） |
+| `make_diagrams.py` | 框架图、数据流图 |
+| `capture_screenshots.py` | 真实界面截图（需要 pywin32 + 真实显示器） |
+| `build_report.py` | 55 页 Word 报告生成（约 2600 行） |
+| `report_lib.py` | docx 排版工具（在锚点前插入段落/图/表/代码块） |
+| `exp_common.py` | 日志、环境检查、结果保存 |
+| `_find_python.bat` | 解释器探测（**纯 ASCII**，原因见第 6 节） |
+
+### 3.4 测试（`tests/`，10 个文件，162 条用例）
+
+`test_hashfn / test_hashtable / test_logmodel / test_logindex / test_stringmatch /
+test_ac / test_sorting / test_stats / test_dataset / test_gui`。
+`test_gui.py` 会真实创建窗口并跑后台任务，没有显示器时自动 skip。
+
+### 3.5 数据与结果
+
+- `data/demo/`：`demo_logs.csv`（1500 条、60 IP）、`demo_logs_with_errors.csv`（3 行错误）、
+  `keywords.txt`。**纳入版本库。**
+- `data/generated/`：实验矩阵大样本，**不纳入版本库**，用 `generate_data.py --matrix` 重建。
+- `results/hash/`：`hash_raw.csv`（288 行）、`hash_summary.csv`（72 行）、`resize_demo.csv`、
+  `resize_verification.json`、`run_meta.json`。
+- `results/string/`：`string_raw.csv`（504 行）、`string_summary.csv`（126 行）、
+  `ac_*.csv`、`log_search_*.csv`、`run_meta.json`。
+- `results/figures/`：12 张 PNG + `figure_index.json`（图名、标题、来源 CSV）。
+- `results/screenshots/`：6 张 PNG + `manifest.json`。
+- `results/runs/`：`reproduce_full_20261207_084735.log` + `reproduce_full_summary.json`。
+- `results/quick/`、`results/gui_runs/`、`results/tmp/`、`docs/_render_tmp/`：临时产物，已忽略。
+
+### 3.6 文档
+
+- `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx`：**55 页**，18 张图、18 张表。
+- `docs/零基础学习与操作说明.md`：约 34 KB，含 6 张界面截图、名词速查表、四个函数逐行讲解、
+  手算练习与答辩自测。
+- `docs/进度与交接.md`：DSH 的过程记录。
+- `docs/templates/报告模板.docx`：老师模板副本，报告生成依赖它。
+- 课程目录下的 `_read_tmp/`：DSH 读取旧版 `.doc` 任务书的临时脚本与文本，**不属于交付物，可删**。
+
+---
+
+## 4. 实现上的“隐形契约”（改代码前必读）
+
+1. **禁止用内置高级结构**：`core/` 里不能用 `dict`、`set`、`collections.Counter/defaultdict`、
+   内置 `hash()`；匹配不能用 `str.find`、`in`、正则；排名不能用 `sorted`/`list.sort`。
+   `tests/` 里允许用它们做参照。
+2. **FNV-1a 是 64 位、对 UTF-8 字节**；桶下标还要过一次 `avalanche_64` 再取模。
+   改散列函数会让所有实验 CSV 失效，必须重跑。
+3. **弱散列模式**：`(low8 * capacity) // 256`，把 256 个值均匀铺到容量区间。
+   不要改成 `low8 % capacity`——那样 10 万键会挤在表头，线性探测构建会慢到不可用。
+4. **ASL 口径**：一次查询里“关键字相等比较”的平均次数，成功/失败分开；
+   空槽不算比较。CSV 里另有 `success_probe_avg` / `failed_probe_avg`（探查次数口径）。
+5. **冲突统计**：只有“新键插入”且比较过不等键才计入 `collision_*`；重复键更新不计。
+6. **扩容与清理分开**：`metrics.resizes` 是扩容，`metrics.cleanup_rebuilds` 是同容量清理重建。
+7. **线性探测插入**：先定位判断重复键，再决定扩容/清理，重建后重新定位并重新统计；
+   整圈无空位且关闭自动扩容时抛 `CapacityExhausted`。
+8. **AC 转移表**：`build()` 末尾 `_materialize_table()`；超过 400 万单元格退回
+   `_goto_cached`。不要在 `match()` 里用 dict。
+9. **日志编号 `log_id`** 贯穿索引、匹配、筛查；导出 CSV 不包含它（导入时重新编号）。
+10. **实验基准只建 IP 索引**（`enable_user_index=False`），内存测量只包住建索引，
+    日志已提前加载。
+11. **计时**：`perf_counter_ns`，预热 1 次 + 正式 3 次取中位数；查询集合固定种子；
+    失败查询确认不在数据集中。
+12. **GUI 线程**：worker 线程只发队列消息，主线程 `after` 轮询；不要在 worker 里碰 Tk。
+13. **DPI**：`ui/common.scaled_px` 把 96 DPI 设计值换算成当前缩放；`ImagePanel` 是
+    “Matplotlib 渲染 PNG → Tk 显示”，**不要换回 `FigureCanvasTkAgg`**（之前被网格拉伸导致裁剪）。
+14. **`.bat` 必须是纯 ASCII**：中文批处理在 cmd 下会因 GBK/UTF-8 编码和 `|`/`^` 字节撞车而解析失败。
+15. **报告图不能带“图 5-x”总标题**：`make_charts.py` 已去掉，图号由 `build_report.py` 统一编排；
+    如果加回去会出现双图号。
+16. **报告章节七**：老师模板里“请不要删除”的说明块必须保留，我们的内容追加在它后面。
+
+---
+
+## 5. 真实测试与实验结果（可用于复核）
+
+### 5.1 测试
+
+```text
+D:\anaconda\python.exe -m pytest tests -q
+161 passed, 1 skipped in 6.95s
+```
+
+跳过项：`test_capacity_exhausted_linear_message` 只对线性探测有意义（`test_hashtable.py`）。
+
+### 5.2 完整实验
+
+```text
+python scripts\run_all_experiments.py
+用时 187.7 秒，状态 ok
+日志：results\runs\reproduce_full_20261207_084735.log
+summary：results\runs\reproduce_full_summary.json
+```
+
+矩阵：3 规模 × 3 场景 × 2 实现 × 4 装填因子 = 72 组；每组预热 1 + 正式 3 = 288 次构建，
+每次 2000 成功 + 2000 失败查询，共 115.2 万次查询。**无缺失组合。**
+
+### 5.3 关键数值（重跑后应在同一量级，允许机器差异）
+
+散列表（N=10 万、均匀、中位数）：
+
+| 实现 | α=0.25 成功/失败 ASL | α=0.50 | α=0.75 | α=0.90 |
+|---|---|---|---|---|
+| 线性探测 | 1.147 / 0.360 | 1.425 / 1.389 | 2.366 / 6.457 | 4.452 / 45.438 |
+| 链地址 | 1.141 / 0.229 | 1.265 / 0.513 | 1.403 / 0.727 | 1.472 / 0.947 |
+
+受控碰撞（α=0.5，10 万键压到 256 入口）：线性 19.282 / 38.816，链地址 21.598 / 38.816。
+
+构建耗时：10 万条约 0.25～0.71 秒；索引峰值内存约 1.9～2.6 MiB。
+
+字符串（8192 字符、关键词长 8）：
+
+| 文本 | BF 比较 | KMP 比较 | BF 耗时 | KMP 耗时 |
+|---|---|---|---|---|
+| 低重复 | 8491 | 8485 | 865 µs | 714 µs |
+| 高重复 | 16060 | 11087 | 1488 µs | 1021 µs |
+| 重复前缀压力 | 65480 | 16377 | 5326 µs | 1408 µs |
+
+多关键词（8192 字符）：AC 匹配 5/20/50 模式 ≈ 2.04/2.17/2.12 ms；
+逐关键词 KMP 3.85/15.39/37.18 ms；50 模式时 AC 快约 17 倍。
+端到端（1 万日志、20 关键词）：AC 检索 119.2 ms，KMP 618.1 ms，命中 4019 条日志 / 6461 处匹配，
+两者逐项一致。
+
+扩容演示：容量 8 起插入 300 键，6 次扩容（17/37/79/163/331/673）+ 1 次清理重建，
+`resize_verification.json` 全部校验为 true。
+
+### 5.4 报告
+
+- DOCX：`docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx`
+- 已转 PDF：**55 页**（LibreOffice）。
+- 已抽查页面：封面、第 1～2 章、表 3-1/3-2、代码块、图 5-1～5-6、表 5-4/5-5、
+  问题章节、AI 协作章节、Git 表、总结。
+- 修过的问题：封面标题换行、代码块换行丢失、截图跨页拆分、图表内重复图号、
+  表格跨页无表头。
+- 尚未在**微软 Word** 中逐页打开查看（只用 LibreOffice 渲染核对），需要你补这一步。
+
+---
+
+## 6. 已知问题、坑与限制
+
+1. **GitHub 推送依赖代理**：仓库级 `http.proxy=127.0.0.1:7897`。代理关闭时
+   `git push` 会 `schannel failed to receive handshake`。推送前先确认代理端口。
+2. **报告里的 Git 表会滞后一个提交**：它是构建时用 `git log` 生成的；最后那个
+   “重新生成报告”的提交本身不会出现在表里。这是正常现象，报告已注明“截至报告生成时”。
+3. **截图文字偏小**：界面截图 2880×1659，插入报告 15.5 cm，打印后正文约 4 pt。
+   PDF 可放大看清，但纸面偏小。若要改，见第 8 节 P1。
+4. **LibreOffice 与 Word 分页可能不同**：报告用 `keep_together` + 截图前分页避免拆分，
+   但 Word 的行高/字体度量略有差异，需用 Word 复核。
+5. **截图脚本依赖 Windows**：`win32gui/win32ui` + `PrintWindow`；Linux/macOS 需改回
+   `ImageGrab` 或 `import` 方式（会受遮挡影响）。
+6. **`test_gui.py` 需要真实显示器**：无显示环境自动 skip；CI 上不要期待它运行。
+7. **完整实验约 3 分钟**，主要耗在 `tracemalloc`；`--quick` 只写 `results/quick/`，不要拿它做报告。
+8. **报告生成依赖模板副本** `docs/templates/报告模板.docx`；若丢失会回退到课程目录原件并复制，
+   但不要修改原件。
+9. **`_read_tmp/`** 在课程目录（项目外），是读旧版 `.doc` 的临时产物，可删。
+10. **`results/tmp/`** 是界面渲染的临时 PNG（`stats_chart.png`、`experiment_chart_*.png`），已忽略。
+11. **数据真实性**：`hash_raw.csv` 的 `repeat` 为 0（预热）和 1～3（正式），`run_meta.json`
+    记录 completed/missing/config，控制台日志在 `results/runs/`；截图 manifest 记录尺寸与说明。
+    没有手改 CSV。
+
+---
+
+## 7. 建议你先做的验证（按顺序，约 5 分钟）
+
+```bat
+cd /d "C:\Users\xuhaoxiang\Desktop\大三上\算法与数据结构\安全日志分析系统"
+git log --oneline                      :: 应为 5 个提交，HEAD=fb37bac
+git status                             :: 应为空
+python -m pytest tests -q              :: 161 passed, 1 skipped
+python scripts\make_charts.py          :: 重新生成 12 张图
+python scripts\build_report.py         :: 重新生成报告
+```
+
+然后：
+
+1. 用 Word 打开报告，逐页检查：封面、评分表、目录结构、图表编号、表格跨页、
+   代码块缩进、截图清晰度、页脚页码。
+2. 打开 `results/hash/hash_summary.csv`，用表 5-4 的数值抽查两行。
+3. 打开 `results/runs/reproduce_full_summary.json`，确认 `"status": "ok"`、`"missing": []`。
+4. （可选）跑一次 `python scripts\run_all_experiments.py --quick` 验证流程，不动全量结果。
+5. 若要完整复跑，先备份 `results/`，再跑全量，最后重新生成图表与报告。
+
+---
+
+## 8. 后续任务与优先级
+
+### P0：补足“4 个不同日期”的 Git 记录（课程硬性要求）
+
+目前只有 **1 天**（2026-12-07）。不能回填日期、不能空提交。建议在 12-08、12-09、12-10
+（或之后的真实开发日）各做一次**有实质内容**的改进并提交，例如：
+
+- **12-08**：给报告补 2～3 张局部放大截图（裁剪表格/结果区），修改 `capture_screenshots.py`
+  增加 `--crop` 或新增 `scripts/crop_screenshots.py`，重新生成报告。
+- **12-09**：在 `make_charts.py` 里给 ASL 图叠加理论曲线（线性探测 `1+1/(2(1-α))` 等），
+  在报告 3.3 节增加“实测 vs 理论”的讨论；重跑绘图与报告。
+- **12-10**：给统计页增加“导出排名 CSV”或“按用户维度排名切换”，补测试与界面截图。
+- **12-11**：最终版式复核、报告文字润色、把 Git 表刷新到最新提交。
+
+每次提交前跑测试，提交信息写清实际变更；同一天多个提交只算一天。
+
+### P1：报告版式复核（Word）
+
+- 重点页：封面（题目一行）、评分表、第 27～32 页截图、表 5-2（跨页表头）、
+  表 5-9/5-10（列宽）、代码块 4-4（长行折行）。
+- 如果截图文字太小，裁剪局部区域替换；保持图号连续。
+
+### P2：可选改进（不加分也不扣分，量力而行）
+
+- 增加“探查次数口径”的 ASL 图（CSV 已有 `*_probe_avg`）。
+- AC 的 `fail_walks` / `cache_hits` 目前只在非物化模式下统计，可补一组对比。
+- 弱散列位数（8/10/12 bit）敏感性实验，说明“散列函数区分度”与 ASL 的关系。
+- 给 `test_gui.py` 增加“导入错误 CSV 后选择性导入”的用例。
+
+---
+
+## 9. 不要做的事
+
+- 不要修改或改名课程目录下的两份老师原件；不要结束用户正在使用的 WPS/Word。
+- 不要用 dict/set/内置 hash/内置排序/`str.find` 替换 `core/` 里的手写实现。
+- 不要手改 `results/*.csv` 或图表 PNG；要改就重跑脚本。
+- 不要空提交、不要改系统时间、不要回填日期凑四天。
+- 不要把仓库改成公开：用户明确选择**私有**。
+- 不要在 `.bat` 里写中文（会解析失败）。
+- 不要把 `results/quick/` 的数据写进报告。
+- 不要在报告里把 AI 生成写成学生独立完成；第七章已如实说明。
+
+---
+
+## 10. 用户情况与沟通建议
+
+- 用户是**零基础**，没学过 Java，理解偏慢；需要中文、分步骤、少术语。
+- 用户明确要求：不确定的地方**多问**；要有一份小白教学文档（已提供，可继续补充）。
+- 答辩前用户需要：口头申请优秀、亲手操作五页界面、能讲清 `_locate` / KMP 前缀表 / AC fail。
+- 给用户的结论要区分“已完成 / 待完成 / 需要用户本人做”，不要把“生成了文件”说成“全部完成”。
+
+---
+
+## 11. 复制给 Codex 的启动提示词（可直接粘贴）
+
+```text
+你在 Windows 上接手一个已完成的课程设计项目，目录：
+C:\Users\xuhaoxiang\Desktop\大三上\算法与数据结构\安全日志分析系统
+
+请先完整阅读 docs\交接给Codex.md，再按第 7 节的验证清单逐条执行：
+git log / git status / pytest / make_charts / build_report。
+
+要求：
+1. 不要修改课程目录下的两份老师原件；
+2. 不要用 dict/set/内置 hash/内置排序/str.find 替换 core 里的手写实现；
+3. 不要手改 results 下的 CSV/PNG，要改就重跑脚本；
+4. 当前最紧要的是补足“至少 4 个不同日期”的真实 Git 提交（目前只有 2026-12-07），
+   请按交接文档第 8 节 P0 的建议，在不同日期做真实改进后再提交，禁止空提交和回填日期；
+5. 用微软 Word 逐页复核 docs 下的报告，重点看截图清晰度、表格跨页、代码块折行；
+6. 每次改动后运行 pytest，并在 docs\进度与交接.md 记录真实结果。
+用户是零基础学生，遇到必须由用户决定的事（例如是否公开仓库）先集中询问，不要擅自决定。
+```
