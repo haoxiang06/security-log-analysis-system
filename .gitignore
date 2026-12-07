@@ -1,0 +1,32 @@
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+
+# 运行中产生的临时文件
+*.tmp
+*.log
+~$*
+$~*
+
+# 大数据集：由 scripts/generate_data.py 重新生成，不纳入版本库
+data/generated/
+data/tmp/
+
+# 报告渲染的临时图片（正式报告与截图保留）
+docs/_render_tmp/
+results/tmp/
+
+# 操作系统杂项
+Thumbs.db
+desktop.ini
+.DS_Store
+# 冒烟实验产物（不作为报告数据）
+results/quick/

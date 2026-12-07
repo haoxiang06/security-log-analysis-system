@@ -1,0 +1,8 @@
+登录失败
+union select
+admin
+../
+cmd.exe
+访问拒绝
+root
+DELETE
