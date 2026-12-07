@@ -30,3 +30,7 @@ desktop.ini
 .DS_Store
 # 冒烟实验产物（不作为报告数据）
 results/quick/
+# 界面内运行的临时实验结果
+results/gui_runs/
+# 界面渲染的临时图
+results/tmp/

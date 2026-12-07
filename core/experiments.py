@@ -1047,10 +1047,15 @@ def run_resize_demo(config=None, progress=None):
         keys.append(key)
         table.put(key, index)
         if index % 10 == 0 or index == int(cfg["insert_keys"]) - 1:
-            table.reset_metrics()
+            # 只在统计 ASL 时读取计数器的差值，不调用 reset_metrics，
+            # 否则会把扩容次数、插入探查长度等累计指标一起清掉。
+            compares_before = table.metrics.successful_key_compares
+            queries_before = table.metrics.successful_queries
             for existing in keys:
                 table.find(existing)
-            asl = table.metrics.successful_key_compares / len(keys)
+            compares_delta = table.metrics.successful_key_compares - compares_before
+            queries_delta = table.metrics.successful_queries - queries_before
+            asl = compares_delta / queries_delta if queries_delta else 0.0
             result.rows.append(
                 {
                     "step": index + 1,
@@ -1088,6 +1093,7 @@ def run_resize_demo(config=None, progress=None):
         "reinsert_ok": reinsert,
         "all_present_after_reinsert": after_reinsert,
         "resize_count": table.metrics.resizes,
+        "cleanup_rebuilds": table.metrics.cleanup_rebuilds,
         "final_capacity": table.capacity,
         "final_keys": len(table),
     }
@@ -1108,6 +1114,44 @@ def write_csv(path, rows, fields):
         for row in rows:
             writer.writerow([row.get(field, "") for field in fields])
     return len(rows)
+
+
+READ_TEXT_FIELDS = (
+    "scenario",
+    "table_kind",
+    "hash_mode",
+    "algorithm",
+    "text_kind",
+    "case",
+    "repeat",
+    "approach",
+    "env",
+    "started_at",
+    "experiment",
+)
+
+
+def read_rows_csv(path):
+    """读取实验 CSV，数字列自动转 float，文本列保持字符串。"""
+    import csv
+
+    rows = []
+    with open(path, "r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        for raw in reader:
+            row = {}
+            for key, value in raw.items():
+                if key is None:
+                    continue
+                if key in READ_TEXT_FIELDS:
+                    row[key] = value
+                else:
+                    try:
+                        row[key] = float(value)
+                    except (TypeError, ValueError):
+                        row[key] = value
+            rows.append(row)
+    return rows
 
 
 def write_config(path, config):

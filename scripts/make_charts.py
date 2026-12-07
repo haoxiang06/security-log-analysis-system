@@ -194,6 +194,7 @@ def chart_asl_vs_load(hash_rows, metric, ylabel, filename, title, use_minmax=Tru
         axis.set_title(label)
         axis.set_xlabel("实际装填因子")
         axis.set_ylabel(ylabel)
+        axis.set_ylim(bottom=0)
         axis.legend()
     fig.suptitle(title, fontsize=11)
     save_figure(fig, filename, ylabel, "N=10 万，纵轴为 2000 次查询的平均值；阴影为 3 次运行的极差。", HASH_RESULT_DIR / "hash_summary.csv")
@@ -275,15 +276,19 @@ def chart_string(hash_unused, string_rows):
     for metric, ylabel, filename, title in metrics:
         fig, axes = plt.subplots(1, 3, figsize=(13, 3.9), sharey=False)
         for axis, (kind, label) in zip(axes, kinds):
+            case = "stress" if kind == "stress" else "present"
             for algorithm in ("BF", "KMP"):
                 selected = pick(
                     string_rows, text_kind=kind, algorithm=algorithm,
-                    keyword_length=8.0, case="present",
+                    keyword_length=8.0, case=case,
                 )
                 selected.sort(key=lambda row: row["text_length"])
                 xs = [row["text_length"] for row in selected]
                 ys = [row[metric] for row in selected]
-                axis.plot(xs, ys, marker="o", color=COLORS[algorithm], label=algorithm)
+                axis.plot(
+                    xs, ys, marker="o", linestyle="--" if algorithm == "BF" else "-",
+                    color=COLORS[algorithm], label=algorithm,
+                )
             axis.set_title(label)
             axis.set_xlabel("文本长度（字符）")
             axis.set_xscale("log", base=2)
@@ -303,15 +308,19 @@ def chart_keyword_length(string_rows):
     fig, axes = plt.subplots(1, 3, figsize=(13, 3.9), sharey=False)
     kinds = [("low_repeat", "低重复文本"), ("high_repeat", "高重复文本"), ("stress", "重复前缀压力文本")]
     for axis, (kind, label) in zip(axes, kinds):
+        case = "stress" if kind == "stress" else "present"
         for algorithm in ("BF", "KMP"):
             selected = pick(
                 string_rows, text_kind=kind, algorithm=algorithm,
-                text_length=8192.0, case="present",
+                text_length=8192.0, case=case,
             )
             selected.sort(key=lambda row: row["keyword_length"])
             xs = [row["keyword_length"] for row in selected]
             ys = [row["char_compares"] for row in selected]
-            axis.plot(xs, ys, marker="o", color=COLORS[algorithm], label=algorithm)
+            axis.plot(
+                xs, ys, marker="o", linestyle="--" if algorithm == "BF" else "-",
+                color=COLORS[algorithm], label=algorithm,
+            )
         axis.set_title(label)
         axis.set_xlabel("关键词长度（字符）")
     axes[0].set_ylabel("字符比较次数")

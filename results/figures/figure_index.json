@@ -1,0 +1,74 @@
+[
+  {
+    "file": "hash_build_time.png",
+    "title": "索引构建耗时",
+    "caption": "固定装填因子 0.50、IP 索引；横轴为日志条数，纵轴为构建耗时中位数。",
+    "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\hash\\hash_summary.csv"
+  },
+  {
+    "file": "hash_asl_success.png",
+    "title": "成功查询平均关键字比较次数",
+    "caption": "N=10 万，纵轴为 2000 次查询的平均值；阴影为 3 次运行的极差。",
+    "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\hash\\hash_summary.csv"
+  },
+  {
+    "file": "hash_asl_failed.png",
+    "title": "失败查询平均关键字比较次数",
+    "caption": "N=10 万，纵轴为 2000 次查询的平均值；阴影为 3 次运行的极差。",
+    "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\hash\\hash_summary.csv"
+  },
+  {
+    "file": "hash_collision_asl.png",
+    "title": "碰撞对ASL的影响",
+    "caption": "同一份均匀日志数据，collision 场景使用弱散列（FNV-1a 低 8 位）制造大量不同键冲突。",
+    "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\hash\\hash_summary.csv"
+  },
+  {
+    "file": "hash_query_time.png",
+    "title": "装填因子与查询耗时",
+    "caption": "计时范围只包含散列表查找，不含日志生成、CSV 读写与界面刷新。",
+    "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\hash\\hash_summary.csv"
+  },
+  {
+    "file": "hash_memory.png",
+    "title": "索引内存",
+    "caption": "tracemalloc 只包住建索引过程，测的是索引与桶内编号列表的峰值增量。",
+    "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\hash\\hash_summary.csv"
+  },
+  {
+    "file": "string_compares.png",
+    "title": "字符比较次数",
+    "caption": "关键词存在于文本中；位置单位为 Python 字符下标；耗时中位数来自 3 次运行。",
+    "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\string\\string_summary.csv"
+  },
+  {
+    "file": "string_time.png",
+    "title": "搜索耗时（微秒）",
+    "caption": "关键词存在于文本中；位置单位为 Python 字符下标；耗时中位数来自 3 次运行。",
+    "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\string\\string_summary.csv"
+  },
+  {
+    "file": "string_keyword_length.png",
+    "title": "关键词长度影响",
+    "caption": "文本固定 8192 字符，关键词存在于文本中。",
+    "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\string\\string_summary.csv"
+  },
+  {
+    "file": "ac_vs_kmp.png",
+    "title": "AC与KMP多关键词对比",
+    "caption": "所有匹配结果先与逐关键词 KMP 逐项核对一致，再比较耗时。",
+    "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\string\\ac_summary.csv"
+  },
+  {
+    "file": "log_search.png",
+    "title": "真实日志端到端检索",
+    "caption": "对生成的日志消息逐条检索，两种方法命中日志条数与匹配总数一致。",
+    "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\string\\log_search_summary.csv"
+  },
+  {
+    "file": "resize_demo.png",
+    "title": "动态扩容演示",
+    "caption": "每次新键插入检查装填因子，超过 0.75 就扩容到下一个质数容量并重新散列。",
+    "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\hash\\resize_demo.csv"
+  }
+]

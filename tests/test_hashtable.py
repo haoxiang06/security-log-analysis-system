@@ -206,7 +206,7 @@ def test_linear_tombstone_cleanup_rebuild():
     assert table.tombstone_count() == 6
     table.put("fresh", 1)
     assert table.tombstone_count() == 0  # 触发了清理重建
-    assert table.metrics.resizes >= 1
+    assert table.metrics.cleanup_rebuilds >= 1
     for index in range(6, 12):
         assert table.find("k%d" % index) == (True, index)
     assert table.find("fresh") == (True, 1)

@@ -87,6 +87,7 @@ class HashMetrics:
         "failed_removals",
         "remove_probes",
         "resizes",
+        "cleanup_rebuilds",
         "rehash_moves",
     )
 
@@ -108,6 +109,7 @@ class HashMetrics:
         "failed_removals",
         "remove_probes",
         "resizes",
+        "cleanup_rebuilds",
         "rehash_moves",
     )
 
@@ -399,6 +401,7 @@ class LinearProbingHashTable(HashTableBase):
     def _rebuild(self, new_capacity):
         """扩容/清理重建：把现有 OCCUPIED 键重新散列到新数组。"""
         old_items = self.items()
+        old_capacity = self._capacity
         self._capacity = int(new_capacity)
         self._keys = [None] * self._capacity
         self._values = [None] * self._capacity
@@ -407,7 +410,10 @@ class LinearProbingHashTable(HashTableBase):
         self._used = 0
         for key, value in old_items:
             self._insert_without_metrics(key, value)
-        self.metrics.resizes += 1
+        if int(new_capacity) == old_capacity:
+            self.metrics.cleanup_rebuilds += 1
+        else:
+            self.metrics.resizes += 1
         self.metrics.rehash_moves += len(old_items)
 
     def _insert_without_metrics(self, key, value):
@@ -652,6 +658,7 @@ class ChainedHashTable(HashTableBase):
 
     def _rebuild(self, new_capacity):
         old_items = self.items()
+        old_capacity = self._capacity
         self._capacity = int(new_capacity)
         self._buckets = [None] * self._capacity
         self._size = 0
@@ -659,7 +666,10 @@ class ChainedHashTable(HashTableBase):
             index = self.hash_spec.bucket_index(key, self._capacity)
             self._buckets[index] = HashNode(key, value, self._buckets[index])
             self._size += 1
-        self.metrics.resizes += 1
+        if int(new_capacity) == old_capacity:
+            self.metrics.cleanup_rebuilds += 1
+        else:
+            self.metrics.resizes += 1
         self.metrics.rehash_moves += len(old_items)
 
     # ---------- 诊断 ----------
