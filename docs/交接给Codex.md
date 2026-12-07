@@ -23,7 +23,7 @@
 | 课程目录（原件所在） | `C:\Users\xuhaoxiang\Desktop\大三上\算法与数据结构` |
 | 远程仓库（私有） | https://github.com/haoxiang06/security-log-analysis-system |
 | 分支 | `master`，跟踪 `origin/master` |
-| 当前 HEAD | `fb37bac`（2026-12-07 09:09） |
+| 当前 HEAD | `9aa6527`（2026-12-07，写本文档时的提交；以 `git log` 为准） |
 | 工作区 | 干净，无未提交改动 |
 | Git 身份（仅本仓库） | `许浩翔 <187759246+haoxiang06@users.noreply.github.com>` |
 | 代理（仅本仓库） | `http.proxy/https.proxy = http://127.0.0.1:7897`，代理关闭时 push 会失败 |
@@ -31,6 +31,7 @@
 提交历史（全部在 2026-12-07 这一天）：
 
 ```
+9aa6527 新增给 Codex 的完整交接文档：文件地图、实现契约、验证清单与后续任务
 fb37bac 按真实提交记录重新生成报告 Git 表
 45a11d3 更新进度与交接：记录推送成功与当前提交
 6672bb6 生成 55 页 Word 设计报告、Windows 入口脚本与零基础教学文档
@@ -38,7 +39,7 @@ fb37bac 按真实提交记录重新生成报告 Git 表
 7a4501c 实现核心数据结构与算法：FNV-1a、双散列表、双索引、BF/KMP/AC、归并排序、统计筛查
 ```
 
-> 注意：`docs/进度与交接.md` 里写的“最新提交 45a11d3”是它更新时的状态，不是当前 HEAD。
+> 注意：`docs/进度与交接.md` 里的提交号是它更新时的状态，不一定等于当前 HEAD。
 
 ---
 
@@ -268,8 +269,10 @@ summary：results\runs\reproduce_full_summary.json
 
 ## 6. 已知问题、坑与限制
 
-1. **GitHub 推送依赖代理**：仓库级 `http.proxy=127.0.0.1:7897`。代理关闭时
-   `git push` 会 `schannel failed to receive handshake`。推送前先确认代理端口。
+1. **GitHub 推送依赖代理**：仓库级 `http.proxy=127.0.0.1:7897`、`http.sslBackend=openssl`。
+   代理关闭时 `git push` 会 `schannel failed to receive handshake`；先确认 `127.0.0.1:7897`
+   在监听，再执行 `git push origin master`。schannel 握手失败时改用
+   `git -c http.sslBackend=openssl push origin master`。
 2. **报告里的 Git 表会滞后一个提交**：它是构建时用 `git log` 生成的；最后那个
    “重新生成报告”的提交本身不会出现在表里。这是正常现象，报告已注明“截至报告生成时”。
 3. **截图文字偏小**：界面截图 2880×1659，插入报告 15.5 cm，打印后正文约 4 pt。
@@ -294,7 +297,7 @@ summary：results\runs\reproduce_full_summary.json
 
 ```bat
 cd /d "C:\Users\xuhaoxiang\Desktop\大三上\算法与数据结构\安全日志分析系统"
-git log --oneline                      :: 应为 5 个提交，HEAD=fb37bac
+git log --oneline                      :: 至少 6 个提交，HEAD 以实际输出为准
 git status                             :: 应为空
 python -m pytest tests -q              :: 161 passed, 1 skipped
 python scripts\make_charts.py          :: 重新生成 12 张图
