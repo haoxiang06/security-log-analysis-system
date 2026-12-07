@@ -1,0 +1,64 @@
+{
+  "experiment": "hash",
+  "mode": "quick",
+  "started_at": "2026-12-07 08:46:08",
+  "finished_at": "2026-12-07 08:46:12",
+  "completed": [
+    "N=2000|uniform|linear|0.50",
+    "N=2000|uniform|linear|0.75",
+    "N=2000|uniform|chained|0.50",
+    "N=2000|uniform|chained|0.75",
+    "N=2000|hotspot|linear|0.50",
+    "N=2000|hotspot|linear|0.75",
+    "N=2000|hotspot|chained|0.50",
+    "N=2000|hotspot|chained|0.75",
+    "N=2000|collision|linear|0.50",
+    "N=2000|collision|linear|0.75",
+    "N=2000|collision|chained|0.50",
+    "N=2000|collision|chained|0.75",
+    "N=5000|uniform|linear|0.50",
+    "N=5000|uniform|linear|0.75",
+    "N=5000|uniform|chained|0.50",
+    "N=5000|uniform|chained|0.75",
+    "N=5000|hotspot|linear|0.50",
+    "N=5000|hotspot|linear|0.75",
+    "N=5000|hotspot|chained|0.50",
+    "N=5000|hotspot|chained|0.75",
+    "N=5000|collision|linear|0.50",
+    "N=5000|collision|linear|0.75",
+    "N=5000|collision|chained|0.50",
+    "N=5000|collision|chained|0.75"
+  ],
+  "missing": [],
+  "stopped": false,
+  "raw_rows": 72,
+  "summary_rows": 24,
+  "config": {
+    "sizes": [
+      2000,
+      5000
+    ],
+    "distinct_ratio": 10,
+    "scenarios": [
+      "uniform",
+      "hotspot",
+      "collision"
+    ],
+    "table_kinds": [
+      "linear",
+      "chained"
+    ],
+    "target_loads": [
+      0.5,
+      0.75
+    ],
+    "success_queries": 500,
+    "failed_queries": 500,
+    "repeats": 2,
+    "warmup": 1,
+    "measure_memory": true,
+    "base_seed": 20261207
+  },
+  "environment": "Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "elapsed_seconds": 3.881767299999865
+}

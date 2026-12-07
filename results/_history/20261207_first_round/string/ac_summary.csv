@@ -1,0 +1,4 @@
+pattern_count,text_length,ac_build_us,ac_match_us,ac_total_us,ac_chars,kmp_preprocess_us,kmp_match_us,kmp_total_us,kmp_char_compares,matches,correct,repeats
+5,8192,489.7,2040.3,2530.0,8192,8.0,3853.8,3861.5,42471.0,3,True,3
+20,8192,2234.1,2168.7,4402.8,8192,30.5,15393.9,15427.4,170180.0,3,True,3
+50,8192,5120.3,2124.1,7244.4,8192,54.3,37180.0,37234.3,425281.0,3,True,3

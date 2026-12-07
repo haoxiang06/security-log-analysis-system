@@ -1,0 +1,18 @@
+{
+  "mode": "full",
+  "status": "ok",
+  "started_at": "2026-12-07 08:50:42",
+  "elapsed_seconds": 187.6505460999997,
+  "steps_completed": [
+    "环境检查",
+    "数据生成",
+    "正确性测试",
+    "散列表实验",
+    "字符串匹配实验",
+    "动态扩容演示",
+    "汇总与绘图"
+  ],
+  "missing": [],
+  "log_path": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\runs\\reproduce_full_20261207_084735.log",
+  "python": "D:\\anaconda\\python.exe"
+}

@@ -165,6 +165,54 @@ def load_experiment_config(path=None):
     return config
 
 
+def count_repeats(rows, repeat_key="repeat"):
+    """按原始 CSV 的 repeat 列统计总行数、预热行数和正式运行行数。
+
+    预热行是 repeat == 0 的那一次；正式行是 repeat >= 1 的重复。汇总行
+    （repeat == "median"）不应传入本函数。所有次数从实际数据推导，不在文档里手写。
+    """
+    total = len(rows)
+    warmup = 0
+    for row in rows:
+        value = row.get(repeat_key)
+        try:
+            if int(value) == 0:
+                warmup += 1
+        except (TypeError, ValueError):
+            continue
+    return {"total": total, "warmup": warmup, "formal": total - warmup}
+
+
+def string_experiment_facts(raw_rows, summary_rows):
+    """字符串实验的输入组合数、算法条件数和预热/正式行数（从 CSV 实际推导）。
+
+    同一个输入组合会分别跑 BF 与 KMP 两种算法，因此“输入组合数 × 算法数”等于
+    汇总条件数；讲实验次数时必须区分这两层，不能把 378 行都当成 378 组实验。
+    """
+    combos = set()
+    for row in raw_rows:
+        combos.add((row.get("text_kind"), row.get("text_length"),
+                    row.get("keyword_length"), row.get("case")))
+    counts = count_repeats(raw_rows)
+    counts["input_combos"] = len(combos)
+    counts["algorithm_conditions"] = len(summary_rows)
+    counts["algorithms"] = len({row.get("algorithm") for row in raw_rows if row.get("algorithm")})
+    return counts
+
+
+def hash_scale_facts(summary_rows):
+    """从散列汇总行取最大规模事实（日志条数、不同 IP 数、容量范围）。"""
+    rows = [row for row in summary_rows if row.get("n_logs") and row.get("distinct_keys")]
+    if not rows:
+        return {"max_logs": 0, "max_distinct": 0, "capacities": []}
+    biggest = max(rows, key=lambda row: int(row["n_logs"]))
+    return {
+        "max_logs": int(biggest["n_logs"]),
+        "max_distinct": int(biggest["distinct_keys"]),
+        "capacities": sorted({int(row["capacity"]) for row in rows if row.get("capacity")}),
+    }
+
+
 class ExperimentResult:
     """一次实验的输出：原始行、汇总行、完成/未完成组合、是否被停止。"""
 

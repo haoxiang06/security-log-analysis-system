@@ -1,0 +1,71 @@
+{
+  "hash": {
+    "sizes": [
+      10000,
+      50000,
+      100000
+    ],
+    "distinct_ratio": 10,
+    "scenarios": [
+      "uniform",
+      "hotspot",
+      "collision"
+    ],
+    "table_kinds": [
+      "linear",
+      "chained"
+    ],
+    "target_loads": [
+      0.25,
+      0.5,
+      0.75,
+      0.9
+    ],
+    "success_queries": 2000,
+    "failed_queries": 2000,
+    "repeats": 3,
+    "warmup": 1,
+    "measure_memory": true,
+    "base_seed": 20261207
+  },
+  "string": {
+    "text_lengths": [
+      128,
+      1024,
+      8192
+    ],
+    "keyword_lengths": [
+      2,
+      8,
+      32
+    ],
+    "text_kinds": [
+      "low_repeat",
+      "high_repeat",
+      "stress"
+    ],
+    "cases": [
+      "present",
+      "absent"
+    ],
+    "repeats": 3,
+    "warmup": 1,
+    "inner_repeats": 20,
+    "base_seed": 20261207
+  },
+  "ac": {
+    "pattern_counts": [
+      5,
+      20,
+      50
+    ],
+    "text_length": 8192,
+    "pattern_length": 8,
+    "repeats": 3,
+    "warmup": 1,
+    "log_count": 10000,
+    "log_pattern_count": 20,
+    "base_seed": 20261207
+  },
+  "base_seed": 20261207
+}

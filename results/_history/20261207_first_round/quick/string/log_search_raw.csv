@@ -1,0 +1,7 @@
+experiment,n_logs,pattern_count,approach,repeat,build_us,match_us,total_us,matched_logs,matches,char_compares,correct,seed,started_at,env
+log_search,500,8,AC,0,929.8,3977.1,4906.9,175,194,0,1,20261210,2026-12-07 08:46:13,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+log_search,500,8,KMP,0,11.6,10469.8,10481.4,175,194,118803,1,20261210,2026-12-07 08:46:13,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+log_search,500,8,AC,1,775.2,3901.4,4676.6,175,194,0,1,20261210,2026-12-07 08:46:13,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+log_search,500,8,KMP,1,13.7,12146.4,12160.1,175,194,118803,1,20261210,2026-12-07 08:46:13,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+log_search,500,8,AC,2,687.6,3944.1,4631.7,175,194,0,1,20261210,2026-12-07 08:46:13,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+log_search,500,8,KMP,2,16.0,10528.9,10544.9,175,194,118803,1,20261210,2026-12-07 08:46:13,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"

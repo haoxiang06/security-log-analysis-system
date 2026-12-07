@@ -149,6 +149,12 @@ def main(argv=None):
                 steps.append("汇总与绘图（跳过）")
             else:
                 run_command(
+                    "生成结构图",
+                    ["scripts/make_diagrams.py"],
+                    log,
+                    log_handle,
+                )
+                run_command(
                     "绘图",
                     ["scripts/make_charts.py"],
                     log,
@@ -204,8 +210,20 @@ def collect_missing(mode):
         base / "string" / "ac_raw.csv",
         base / "string" / "ac_summary.csv",
         base / "string" / "log_search_summary.csv",
-        RESULTS_DIR / "figures" / "figure_index.json",
+        base / "string" / "string_run_meta.json",
+        base / "string" / "ac_run_meta.json",
+        base / "string" / "log_search_run_meta.json",
+        base / "string" / "string_experiments_manifest.json",
+        PROJECT_ROOT / "config" / "experiments.json",
     ]
+    if mode != "quick":
+        required.extend(
+            [
+                RESULTS_DIR / "figures" / "figure_index.json",
+                RESULTS_DIR / "figures" / "framework.png",
+                RESULTS_DIR / "figures" / "dataflow.png",
+            ]
+        )
     missing = []
     for path in required:
         if not path.exists():

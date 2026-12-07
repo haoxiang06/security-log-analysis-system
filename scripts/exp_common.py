@@ -92,10 +92,11 @@ def save_result(
     summary_fields,
     raw_name="raw.csv",
     summary_name="summary.csv",
+    meta_name="run_meta.json",
     mode="full",
     extra=None,
 ):
-    """保存原始 CSV、汇总 CSV 与 run_meta.json。返回写出的文件路径清单。"""
+    """保存原始 CSV、汇总 CSV 与指定的元数据文件。返回写出的文件路径清单。"""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
@@ -118,8 +119,9 @@ def save_result(
     }
     if extra:
         meta.update(extra)
-    write_json(out_dir / "run_meta.json", meta)
-    return [str(out_dir / raw_name), str(out_dir / summary_name), str(out_dir / "run_meta.json")]
+    meta_path = out_dir / meta_name
+    write_json(meta_path, meta)
+    return [str(out_dir / raw_name), str(out_dir / summary_name), str(meta_path)]
 
 
 def print_summary_table(rows, columns, log, limit=8):

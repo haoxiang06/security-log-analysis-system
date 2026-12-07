@@ -9,9 +9,30 @@
 
 ## 0. 一句话现状
 
-项目可运行、测试全绿（161 通过 / 1 跳过）、完整实验已跑完（72 组 / 288 次正式运行，187.7 秒）、
-报告 55 页已生成并做过 PDF 渲染抽查、GitHub 私有仓库已推送。**唯一硬缺口是“至少 4 个不同日期
-的 Git 提交”——目前只有 2026-12-07 一天。**
+项目可运行、测试全绿（阶段 A 后为 181 通过 / 1 跳过）、完整实验已跑完（散列表 72 组 =
+72 次预热 + 216 次正式 = 288 次构建；最大 10 万条日志 / 1 万个不同 IP）、报告已生成并
+做过 PDF 渲染抽查、GitHub 私有仓库已推送。**唯一硬缺口是“至少 4 个不同日期的 Git 提交”
+——目前只有 2026-12-07 一天。**
+
+### 阶段 A 更新（2026-12-07，晚于下面第 1–6 节的初版记录）
+
+Codex 复查后，DSH 已完成阶段 A，旧交接中的部分数字与现状不同，以本段为准：
+
+* 测试：**181 passed, 1 skipped**（原 161 项 + 阶段 A 新增 20 项）。
+* 实验计数：散列表 **72 组 = 72 次预热 + 216 次正式 = 288 次构建**；
+  BF/KMP **63 个输入条件 × 2 种算法 = 126 个算法条件**（126 行预热 + 378 行正式，共 504 行）；
+  AC 对比 3 组（3+9 行）；真实日志端到端 2 组（2+6 行）。
+* 规模：最大 **10 万条日志、1 万个不同 IP**（不是 10 万个 IP）。
+* 配置：`config/experiments.json` 已纳入版本库，内容与 `DEFAULT_*_CONFIG` 一致。
+* 字符串元数据：`string_run_meta.json`、`ac_run_meta.json`、`log_search_run_meta.json`
+  三份独立文件 + `string_experiments_manifest.json` 汇总清单，不再互相覆盖。
+* 报告：新增 `framework.png`、`dataflow.png` 两张结构图（共 20 张图、18 张表）；
+  生成入口先检查全部图片/数据，缺图直接失败，不再写“缺少图片”占位；测试数量由
+  构建脚本现场运行 pytest 得到，不硬编码。
+* 首轮数据备份在 `results/_history/20261207_first_round/`；现行字符串结果于
+  2026-12-07 11:50 重新运行，三个子实验各有真实时间戳。
+* 报告页数：Codex 用 Word 复核旧版为 43 个物理页；新增结构图后尚未用 Word 复核，
+  不能再引用“55 页”。
 
 ---
 
@@ -23,10 +44,11 @@
 | 课程目录（原件所在） | `C:\Users\xuhaoxiang\Desktop\大三上\算法与数据结构` |
 | 远程仓库（私有） | https://github.com/haoxiang06/security-log-analysis-system |
 | 分支 | `master`，跟踪 `origin/master` |
-| 当前 HEAD | `9aa6527`（2026-12-07，写本文档时的提交；以 `git log` 为准） |
-| 工作区 | 干净，无未提交改动 |
+| 当前 HEAD | 以 `git log --oneline` 为准（阶段 A 提交后为 2026-12-07 的新提交） |
+| 工作区 | 阶段 A 完成后应干净 |
 | Git 身份（仅本仓库） | `许浩翔 <187759246+haoxiang06@users.noreply.github.com>` |
 | 代理（仅本仓库） | `http.proxy/https.proxy = http://127.0.0.1:7897`，代理关闭时 push 会失败 |
+
 
 提交历史（全部在 2026-12-07 这一天）：
 
@@ -65,7 +87,7 @@ NumPy 只是 Matplotlib 依赖，没有参与核心算法。
 | 命令 | 作用 | 预期 |
 |---|---|---|
 | `启动程序.bat` | 打开 Tkinter 界面 | 最大化窗口，顶部显示“尚未载入日志” |
-| `运行测试.bat` | `python -m pytest tests -v` | **161 passed, 1 skipped**，约 7～8 秒 |
+| `运行测试.bat` | `python -m pytest tests -v` | **181 passed, 1 skipped**，约 8～9 秒（阶段 A 后） |
 | `复现实验.bat` | 环境检查→生成数据→pytest→散列表实验→字符串实验→扩容→绘图 | 约 3 分钟，`results/runs/reproduce_full_*.log` 末尾出现“复现成功” |
 | `生成报告.bat` | `python scripts/build_report.py` | 生成 `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx` |
 
@@ -135,7 +157,7 @@ python scripts\run_resize_demo.py                 :: 动态扩容演示
 | `make_charts.py` | 12 张报告图（**故意不带“图 5-x”总标题**，图号由报告统一编排） |
 | `make_diagrams.py` | 框架图、数据流图 |
 | `capture_screenshots.py` | 真实界面截图（需要 pywin32 + 真实显示器） |
-| `build_report.py` | 55 页 Word 报告生成（约 2600 行） |
+| `build_report.py` | Word 报告生成（约 2700 行，含结构图生成、缺图检查、现场测量测试数） |
 | `report_lib.py` | docx 排版工具（在锚点前插入段落/图/表/代码块） |
 | `exp_common.py` | 日志、环境检查、结果保存 |
 | `_find_python.bat` | 解释器探测（**纯 ASCII**，原因见第 6 节） |
@@ -162,7 +184,7 @@ test_ac / test_sorting / test_stats / test_dataset / test_gui`。
 
 ### 3.6 文档
 
-- `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx`：**55 页**，18 张图、18 张表。
+- `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx`：20 张图（2 张结构图 + 6 张界面截图 + 12 张实验图）、18 张表；页数以 Word 复核为准。
 - `docs/零基础学习与操作说明.md`：约 34 KB，含 6 张界面截图、名词速查表、四个函数逐行讲解、
   手算练习与答辩自测。
 - `docs/进度与交接.md`：DSH 的过程记录。
@@ -209,7 +231,7 @@ test_ac / test_sorting / test_stats / test_dataset / test_gui`。
 
 ```text
 D:\anaconda\python.exe -m pytest tests -q
-161 passed, 1 skipped in 6.95s
+181 passed, 1 skipped（阶段 A 后；首轮为 161 通过）
 ```
 
 跳过项：`test_capacity_exhausted_linear_message` 只对线性探测有意义（`test_hashtable.py`）。
@@ -223,7 +245,7 @@ python scripts\run_all_experiments.py
 summary：results\runs\reproduce_full_summary.json
 ```
 
-矩阵：3 规模 × 3 场景 × 2 实现 × 4 装填因子 = 72 组；每组预热 1 + 正式 3 = 288 次构建，
+矩阵：3 规模 × 3 场景 × 2 实现 × 4 装填因子 = 72 组；每组预热 1 + 正式 3，
 每次 2000 成功 + 2000 失败查询，共 115.2 万次查询。**无缺失组合。**
 
 ### 5.3 关键数值（重跑后应在同一量级，允许机器差异）
@@ -258,7 +280,7 @@ summary：results\runs\reproduce_full_summary.json
 ### 5.4 报告
 
 - DOCX：`docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx`
-- 已转 PDF：**55 页**（LibreOffice）。
+- 已转 PDF：LibreOffice 渲染页数会随结构图/版式变化；Word 实际页数需重新复核，不能沿用旧的 55/43。
 - 已抽查页面：封面、第 1～2 章、表 3-1/3-2、代码块、图 5-1～5-6、表 5-4/5-5、
   问题章节、AI 协作章节、Git 表、总结。
 - 修过的问题：封面标题换行、代码块换行丢失、截图跨页拆分、图表内重复图号、
@@ -297,9 +319,9 @@ summary：results\runs\reproduce_full_summary.json
 
 ```bat
 cd /d "C:\Users\xuhaoxiang\Desktop\大三上\算法与数据结构\安全日志分析系统"
-git log --oneline                      :: 至少 6 个提交，HEAD 以实际输出为准
+git log --oneline                      :: 至少 7 个提交，HEAD 以实际输出为准
 git status                             :: 应为空
-python -m pytest tests -q              :: 161 passed, 1 skipped
+python -m pytest tests -q              :: 181 passed, 1 skipped（阶段 A 后）
 python scripts\make_charts.py          :: 重新生成 12 张图
 python scripts\build_report.py         :: 重新生成报告
 ```

@@ -1,0 +1,7 @@
+experiment,pattern_count,text_length,repeat,ac_build_us,ac_match_us,ac_total_us,ac_chars,ac_cache_hits,kmp_preprocess_us,kmp_match_us,kmp_total_us,kmp_char_compares,matches,correct,seed,started_at,env
+ac,5,2048,0,482.2,476.7,958.9,2048,0,8.0,874.5,882.5,10625,3,1,20261308,2026-12-07 08:46:13,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,5,2048,1,437.5,533.1,970.6,2048,0,6.6,873.9,880.5,10625,3,1,20261308,2026-12-07 08:46:13,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,5,2048,2,432.8,493.8,926.6,2048,0,8.4,1367.0,1375.4,10625,3,1,20261308,2026-12-07 08:46:13,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,20,2048,0,3180.1,808.3,3988.4,2048,0,39.1,5564.3,5603.4,42524,3,1,20261308,2026-12-07 08:46:13,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,20,2048,1,2841.8,512.6,3354.4,2048,0,24.0,3799.6,3823.6,42524,3,1,20261308,2026-12-07 08:46:13,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,20,2048,2,2861.3,485.6,3346.9,2048,0,20.6,3398.7,3419.3,42524,3,1,20261308,2026-12-07 08:46:13,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"

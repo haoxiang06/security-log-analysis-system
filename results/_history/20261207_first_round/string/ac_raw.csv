@@ -1,0 +1,13 @@
+experiment,pattern_count,text_length,repeat,ac_build_us,ac_match_us,ac_total_us,ac_chars,ac_cache_hits,kmp_preprocess_us,kmp_match_us,kmp_total_us,kmp_char_compares,matches,correct,seed,started_at,env
+ac,5,8192,0,546.5,2196.8,2743.3,8192,0,15.6,3920.1,3935.7,42471,3,1,20261308,2026-12-07 08:50:34,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,5,8192,1,474.1,2000.9,2475.0,8192,0,7.7,3853.8,3861.5,42471,3,1,20261308,2026-12-07 08:50:34,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,5,8192,2,489.7,2040.3,2530.0,8192,0,8.0,3927.6,3935.6,42471,3,1,20261308,2026-12-07 08:50:34,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,5,8192,3,495.1,2101.1,2596.2,8192,0,8.0,3805.2,3813.2,42471,3,1,20261308,2026-12-07 08:50:34,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,20,8192,0,3153.2,2290.8,5444.0,8192,0,30.5,14082.0,14112.5,170180,3,1,20261308,2026-12-07 08:50:34,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,20,8192,1,2164.0,2080.7,4244.7,8192,0,26.7,14572.5,14599.2,170180,3,1,20261308,2026-12-07 08:50:34,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,20,8192,2,2856.9,2637.0,5493.9,8192,0,30.5,15585.9,15616.4,170180,3,1,20261308,2026-12-07 08:50:34,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,20,8192,3,2234.1,2168.7,4402.8,8192,0,33.5,15393.9,15427.4,170180,3,1,20261308,2026-12-07 08:50:34,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,50,8192,0,4997.0,2078.5,7075.5,8192,0,64.4,36160.7,36225.1,425281,3,1,20261308,2026-12-07 08:50:34,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,50,8192,1,5120.3,2124.1,7244.4,8192,0,54.3,37180.0,37234.3,425281,3,1,20261308,2026-12-07 08:50:34,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,50,8192,2,5642.8,2253.0,7895.8,8192,0,54.5,38092.9,38147.4,425281,3,1,20261308,2026-12-07 08:50:34,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+ac,50,8192,3,4991.3,2075.8,7067.1,8192,0,54.2,37028.9,37083.1,425281,3,1,20261308,2026-12-07 08:50:34,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"

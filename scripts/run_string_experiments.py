@@ -20,16 +20,19 @@ from core.experiments import (  # noqa: E402
     AC_ROW_FIELDS,
     LOG_SEARCH_FIELDS,
     STRING_ROW_FIELDS,
+    count_repeats,
     load_experiment_config,
     run_ac_experiments,
     run_log_search_experiments,
     run_string_experiments,
+    string_experiment_facts,
 )
 from exp_common import (  # noqa: E402
     check_environment,
     make_logger,
     print_summary_table,
     save_result,
+    write_json,
 )
 
 QUICK_STRING = {
@@ -92,6 +95,49 @@ LOG_SEARCH_SUMMARY_FIELDS = (
 )
 
 
+STRING_META_NAME = "string_run_meta.json"
+AC_META_NAME = "ac_run_meta.json"
+LOG_SEARCH_META_NAME = "log_search_run_meta.json"
+SUITE_MANIFEST_NAME = "string_experiments_manifest.json"
+
+
+def _section(name, ctx, written, result, raw_name, summary_name):
+    """一个子实验在汇总清单中的条目：引用元数据/CSV，保留完成与未完成条件。"""
+    facts = string_experiment_facts(result.rows, result.summary) if name == "string" else count_repeats(result.rows)
+    return {
+        "name": name,
+        "meta": Path(written[-1]).name,
+        "raw": raw_name,
+        "summary": summary_name,
+        "raw_rows": len(result.rows),
+        "summary_rows": len(result.summary),
+        "warmup_rows": facts.get("warmup", 0),
+        "formal_rows": facts.get("formal", 0),
+        "input_combos": facts.get("input_combos"),
+        "algorithm_conditions": facts.get("algorithm_conditions"),
+        "completed": len(result.completed),
+        "missing": list(result.missing),
+        "started_at": result.started_at,
+        "finished_at": result.finished_at,
+        "config": result.config,
+    }
+
+
+def _write_manifest(out_dir, mode, config, sections, started_at, finished, all_complete):
+    payload = {
+        "experiment": "string_suite",
+        "mode": mode,
+        "started_at": started_at,
+        "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "finished": bool(finished),
+        "all_complete": bool(all_complete),
+        "config_path": config.get("config_path"),
+        "sections": sections,
+    }
+    write_json(out_dir / SUITE_MANIFEST_NAME, payload)
+    return payload
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="字符串匹配实验")
     parser.add_argument("--quick", action="store_true", help="快速冒烟模式")
@@ -117,30 +163,42 @@ def main(argv=None):
         out_dir = Path(args.out) if args.out else STRING_RESULT_DIR
 
     started = time.perf_counter()
+    suite_started_at = time.strftime("%Y-%m-%d %H:%M:%S")
+    sections = []
     log("开始 BF/KMP 矩阵实验（%s 模式）" % mode)
     string_result = run_string_experiments(string_config, progress=log)
-    save_result(
+    string_written = save_result(
         string_result,
         out_dir,
         STRING_ROW_FIELDS,
         STRING_SUMMARY_FIELDS,
         raw_name="string_raw.csv",
         summary_name="string_summary.csv",
+        meta_name=STRING_META_NAME,
         mode=mode,
     )
+    sections.append(_section("string", None, string_written, string_result,
+                             "string_raw.csv", "string_summary.csv"))
+    _write_manifest(out_dir, mode, config, sections, suite_started_at,
+                    finished=False, all_complete=False)
     log("BF/KMP 完成：原始 %d 行，汇总 %d 组" % (len(string_result.rows), len(string_result.summary)))
 
     log("开始多关键词 AC 与逐关键词 KMP 对比")
     ac_result = run_ac_experiments(ac_config, progress=log)
-    save_result(
+    ac_written = save_result(
         ac_result,
         out_dir,
         AC_ROW_FIELDS,
         AC_SUMMARY_FIELDS,
         raw_name="ac_raw.csv",
         summary_name="ac_summary.csv",
+        meta_name=AC_META_NAME,
         mode=mode,
     )
+    sections.append(_section("ac", None, ac_written, ac_result,
+                             "ac_raw.csv", "ac_summary.csv"))
+    _write_manifest(out_dir, mode, config, sections, suite_started_at,
+                    finished=False, all_complete=False)
     print_summary_table(
         ac_result.summary,
         [
@@ -155,15 +213,20 @@ def main(argv=None):
 
     log("开始真实日志端到端检索")
     log_result = run_log_search_experiments(ac_config, progress=log)
-    save_result(
+    log_written = save_result(
         log_result,
         out_dir,
         LOG_SEARCH_FIELDS,
         LOG_SEARCH_SUMMARY_FIELDS,
         raw_name="log_search_raw.csv",
         summary_name="log_search_summary.csv",
+        meta_name=LOG_SEARCH_META_NAME,
         mode=mode,
     )
+    sections.append(_section("log_search", None, log_written, log_result,
+                             "log_search_raw.csv", "log_search_summary.csv"))
+    _write_manifest(out_dir, mode, config, sections, suite_started_at,
+                    finished=False, all_complete=False)
     print_summary_table(
         log_result.summary,
         [
@@ -180,6 +243,8 @@ def main(argv=None):
     missing = []
     for result in (string_result, ac_result, log_result):
         missing.extend(result.missing)
+    _write_manifest(out_dir, mode, config, sections, suite_started_at,
+                    finished=True, all_complete=not missing)
     if missing:
         log("存在未完成组合：%s" % ", ".join(missing[:8]))
         return 1

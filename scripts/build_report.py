@@ -30,7 +30,12 @@ from core.config import (  # noqa: E402
     SCREENSHOT_DIR,
     STRING_RESULT_DIR,
 )
-from core.experiments import read_rows_csv  # noqa: E402
+from core.experiments import (  # noqa: E402
+    count_repeats,
+    hash_scale_facts,
+    read_rows_csv,
+    string_experiment_facts,
+)
 from report_lib import (  # noqa: E402
     delete_between,
     delete_paragraph,
@@ -75,18 +80,144 @@ FIG = {
 }
 
 
+REQUIRED_DATA = {
+    "hash_summary": HASH_RESULT_DIR / "hash_summary.csv",
+    "hash_raw": HASH_RESULT_DIR / "hash_raw.csv",
+    "string_summary": STRING_RESULT_DIR / "string_summary.csv",
+    "string_raw": STRING_RESULT_DIR / "string_raw.csv",
+    "ac_summary": STRING_RESULT_DIR / "ac_summary.csv",
+    "ac_raw": STRING_RESULT_DIR / "ac_raw.csv",
+    "log_search_summary": STRING_RESULT_DIR / "log_search_summary.csv",
+    "log_search_raw": STRING_RESULT_DIR / "log_search_raw.csv",
+    "resize": HASH_RESULT_DIR / "resize_demo.csv",
+    "config": PROJECT_ROOT / "config" / "experiments.json",
+}
+
+_TEST_SUMMARY = None
+
+
+def current_test_summary():
+    """现场运行 pytest 取真实通过/跳过/失败数，报告中不再硬编码测试数量。
+
+    生成报告时多花约 8 秒，换来报告数字与当前代码一致；测试未通过时报告
+   如实写“未全部通过”，不宣称全绿。
+    """
+    global _TEST_SUMMARY
+    if _TEST_SUMMARY is not None:
+        return _TEST_SUMMARY
+
+    import re
+    import subprocess
+
+    try:
+        process = subprocess.run(
+            [sys.executable, "-m", "pytest", "tests", "-q"],
+            cwd=str(PROJECT_ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=600,
+        )
+        output = (process.stdout or "") + "\n" + (process.stderr or "")
+        returncode = process.returncode
+    except (OSError, subprocess.SubprocessError) as error:  # pragma: no cover - 环境相关
+        _TEST_SUMMARY = {
+            "passed": 0,
+            "skipped": 0,
+            "failed": 0,
+            "returncode": -1,
+            "summary": "无法运行 pytest：%s" % error,
+        }
+        return _TEST_SUMMARY
+
+    summary = ""
+    for line in reversed(output.splitlines()):
+        if "passed" in line or "failed" in line or "error" in line:
+            summary = line.strip()
+            break
+
+    def _number(pattern, default=0):
+        match = re.search(pattern, summary)
+        return int(match.group(1)) if match else default
+
+    _TEST_SUMMARY = {
+        "passed": _number(r"(\d+) passed"),
+        "skipped": _number(r"(\d+) skipped"),
+        "failed": _number(r"(\d+) failed"),
+        "returncode": returncode,
+        "summary": summary,
+    }
+    return _TEST_SUMMARY
+
+
+class MissingAssetsError(RuntimeError):
+    """生成报告前发现必需图片/数据缺失。"""
+
+    def __init__(self, missing):
+        self.missing = list(missing)
+        super().__init__("缺少 %d 项报告资源" % len(self.missing))
+
+
+def collect_missing_assets(fig=None, data=None):
+    """返回缺失的图片/数据描述列表；空列表表示可以生成报告。"""
+    fig = FIG if fig is None else fig
+    data = REQUIRED_DATA if data is None else data
+    missing = []
+    for key, path in fig.items():
+        if not Path(path).exists():
+            missing.append("图片 %s：%s" % (key, path))
+    for key, path in data.items():
+        if not Path(path).exists():
+            missing.append("数据 %s：%s" % (key, path))
+    return missing
+
+
+def generate_diagrams():
+    """调用结构图脚本生成 framework.png / dataflow.png。"""
+    import make_diagrams
+
+    make_diagrams.main()
+
+
+def ensure_required_assets(fig=None, data=None, generate=True):
+    """检查报告必需资源；结构图缺失时先按脚本生成，仍缺图/缺数据则抛错。"""
+    fig = FIG if fig is None else fig
+    data = REQUIRED_DATA if data is None else data
+    if generate and fig is FIG:
+        need_diagrams = any(key in fig and not Path(fig[key]).exists() for key in ("framework", "dataflow"))
+        if need_diagrams:
+            print("结构图缺失，先运行 scripts/make_diagrams.py …")
+            generate_diagrams()
+    missing = collect_missing_assets(fig, data)
+    if missing:
+        raise MissingAssetsError(missing)
+
+
 # ---------------- 数据 ----------------
 
+def _load_required_csv(path, label):
+    path = Path(path)
+    if not path.exists():
+        raise MissingAssetsError(["数据 %s：%s" % (label, path)])
+    rows = read_rows_csv(path)
+    if not rows:
+        raise MissingAssetsError(["数据 %s 为空：%s" % (label, path)])
+    return rows
+
+
 def load_data():
-    data = {
-        "hash": read_rows_csv(HASH_RESULT_DIR / "hash_summary.csv"),
-        "hash_raw": read_rows_csv(HASH_RESULT_DIR / "hash_raw.csv"),
-        "string": read_rows_csv(STRING_RESULT_DIR / "string_summary.csv"),
-        "ac": read_rows_csv(STRING_RESULT_DIR / "ac_summary.csv"),
-        "log_search": read_rows_csv(STRING_RESULT_DIR / "log_search_summary.csv"),
-        "resize": read_rows_csv(HASH_RESULT_DIR / "resize_demo.csv"),
+    return {
+        "hash": _load_required_csv(HASH_RESULT_DIR / "hash_summary.csv", "hash_summary"),
+        "hash_raw": _load_required_csv(HASH_RESULT_DIR / "hash_raw.csv", "hash_raw"),
+        "string": _load_required_csv(STRING_RESULT_DIR / "string_summary.csv", "string_summary"),
+        "string_raw": _load_required_csv(STRING_RESULT_DIR / "string_raw.csv", "string_raw"),
+        "ac": _load_required_csv(STRING_RESULT_DIR / "ac_summary.csv", "ac_summary"),
+        "ac_raw": _load_required_csv(STRING_RESULT_DIR / "ac_raw.csv", "ac_raw"),
+        "log_search": _load_required_csv(STRING_RESULT_DIR / "log_search_summary.csv", "log_search_summary"),
+        "log_search_raw": _load_required_csv(STRING_RESULT_DIR / "log_search_raw.csv", "log_search_raw"),
+        "resize": _load_required_csv(HASH_RESULT_DIR / "resize_demo.csv", "resize_demo"),
     }
-    return data
 
 
 def pick(rows, **conditions):
@@ -194,8 +325,7 @@ class Writer:
     def fig(self, key, caption, width=15.0):
         path = FIG[key]
         if not path.exists():
-            self.body("（缺少图片：%s，请先运行实验与截图脚本）" % path.name)
-            return
+            raise MissingAssetsError(["图片 %s：%s" % (key, path)])
         insert_picture(self.anchor, self.document, path, width_cm=width, caption=caption)
 
     def page_break(self):
@@ -712,12 +842,32 @@ def section_five(writer, data):
     string_rows = data["string"]
     ac_rows = data["ac"]
     log_rows = data["log_search"]
+    hash_counts = count_repeats(data["hash_raw"])
+    string_counts = string_experiment_facts(data["string_raw"], string_rows)
+    ac_counts = count_repeats(data["ac_raw"])
+    log_counts = count_repeats(data["log_search_raw"])
+    scale = hash_scale_facts(hash_rows)
 
     writer.h2("1. 测试环境与参数")
     writer.body(
         "实验在 Windows 环境下完成，解释器为 Python 3.12.4，日志与查询集合由固定种子生成。"
         "每次实验先预热 1 次，再正式运行 3 次，汇总取中位数并保留最小/最大值；"
         "计时使用 time.perf_counter_ns()，内存使用 tracemalloc 单独测量。"
+    )
+    writer.body(
+        "本次实际数据按 CSV 统计如下：散列表矩阵 %d 组，预热 %d 次、正式 %d 次，合计 %d 次构建；"
+        "BF/KMP 部分 %d 个输入条件 × %d 种算法 = %d 个算法条件，预热 %d 行、正式 %d 行"
+        "（原始 CSV 共 %d 行）；AC 对比 %d 组（预热 %d 行、正式 %d 行），"
+        "真实日志端到端 %d 组（预热 %d 行、正式 %d 行）。"
+        "这些数字由 results/ 下原始 CSV 的 repeat 列计算得出，不手写在报告里。"
+        % (
+            len(hash_rows), hash_counts["warmup"], hash_counts["formal"], hash_counts["total"],
+            string_counts["input_combos"], string_counts["algorithms"],
+            string_counts["algorithm_conditions"], string_counts["warmup"],
+            string_counts["formal"], string_counts["total"],
+            len(ac_rows), ac_counts["warmup"], ac_counts["formal"],
+            len(log_rows), log_counts["warmup"], log_counts["formal"],
+        )
     )
     writer.table(
         ("项目", "取值"),
@@ -737,10 +887,22 @@ def section_five(writer, data):
         "表5-1 实验环境与参数",
         widths=[5.0, 9.0],
     )
-    writer.body(
-        "表5-2 列出功能与边界测试的代表性用例。全部测试由 pytest 执行，当前 161 项通过、1 项跳过"
-        "（跳过的用例只对线性探测有意义），失败 0 项；完整的测试明细可通过 python -m pytest tests -v 重新运行。"
-    )
+    tests = current_test_summary()
+    if tests["failed"] or tests["returncode"] != 0:
+        test_text = (
+            "表5-2 列出功能与边界测试的代表性用例。生成报告时实际运行的 pytest 未全部通过"
+            "（%s），本报告不宣称测试全绿；完整输出可重新运行 python -m pytest tests -v 查看。"
+            % (tests["summary"] or "没有取得测试摘要")
+        )
+    else:
+        test_text = (
+            "表5-2 列出功能与边界测试的代表性用例。生成报告时实际运行 pytest："
+            "%d 项通过、%d 项跳过、失败 0 项（跳过项只对线性探测有意义）；"
+            "测试数量由报告生成脚本现场运行 pytest 得到，不在报告里硬编码。"
+            "完整的测试明细可通过 python -m pytest tests -v 重新运行。"
+            % (tests["passed"], tests["skipped"])
+        )
+    writer.body(test_text)
     writer.table(
         ("类别", "用例", "预期结果"),
         [
@@ -885,12 +1047,19 @@ def section_five(writer, data):
         widths=[3.0, 3.2, 3.2, 3.2, 3.2],
     )
     writer.fig("collision", "图5-10 受控碰撞对平均查找长度的影响（N=10 万）", width=13.5)
+    collision_row = one(hash_rows, n_logs=scale["max_logs"], scenario="collision",
+                        table_kind="linear", target_load=0.5)
+    collision_distinct = int(collision_row["distinct_keys"])
+    collision_capacity = int(collision_row["capacity"])
+    collision_avg = collision_distinct / 256.0
     writer.body(
-        "受控碰撞场景使用弱散列（只保留 FNV-1a 低 8 位），10 万个不同 IP 被压到 256 个入口上，"
-        "平均每个入口约 39 个键。两种实现的成功 ASL 都升到 19～22，"
-        "此时“容量”和“装填因子”几乎失去作用，因为决定性能的是散列函数能区分多少个键。"
+        "受控碰撞场景使用弱散列（只保留 FNV-1a 低 8 位）：%d 个不同 IP 被映射到最多 256 个初始桶入口，"
+        "平均每入口约 %.1f 个键；目标容量按装填因子计算为 %d，容量本身仍然存在。"
+        "两种实现的成功 ASL 都升到 19～22。这里不能说“容量没有作用”：容量、负载和聚集仍会影响"
+        "桶内与后续探查，但弱散列把可区分的初始入口限制在 256 个，性能主要由聚集程度决定。"
         "这一组数据是刻意构造的压力对照，不能当作默认散列函数的表现；正常功能使用完整 64 位 FNV-1a，"
-        "其分布由 4.6 万次以上的不同桶入口体现。"
+        "其初始桶入口由完整散列值决定。"
+        % (collision_distinct, collision_avg, collision_capacity)
     )
     writer.h3("3.5 查询耗时")
     writer.fig("query_time", "图5-11 装填因子与单次成功查询耗时（N=10 万）", width=15.5)
@@ -1182,10 +1351,12 @@ def section_seven(writer):
         "渲染检查，而不是只看“代码看起来对”。"
     )
     writer.h2("3. 验证与人工修正")
+    tests = current_test_summary()
     writer.body(
-        "正确性验证：编写了 161 项 pytest 测试，覆盖空表、重复键、墓碑、回绕、容量耗尽、中文键、"
-        "重叠匹配、AC 与 KMP 对照、并列排名、CSV 往返等；测试使用独立的参照实现（如手写扫描、"
-        "Python 内置排序仅用于测试对照），不是两份相同实现互相比对。"
+        "正确性验证：当前共有 %d 项 pytest 测试（%d 通过、%d 跳过，测试数由生成脚本现场运行得到），"
+        "覆盖空表、重复键、墓碑、回绕、容量耗尽、中文键、重叠匹配、AC 与 KMP 对照、并列排名、CSV 往返等；"
+        "测试使用独立的参照实现（如手写扫描、Python 内置排序仅用于测试对照），不是两份相同实现互相比对。"
+        % (tests["passed"] + tests["skipped"], tests["passed"], tests["skipped"])
     )
     writer.body(
         "实验验证：BF/KMP/AC 在实验中逐项核对结果一致后才比较性能；扩容演示逐步核对查询与删除；"
@@ -1250,7 +1421,7 @@ def section_eight(writer):
     )
 
 
-def section_nine(writer, last_paragraph):
+def section_nine(writer, last_paragraph, data):
     # 用模板最后一段作为锚点：先把它改成总结的最后一段，再在它前面插入其余内容
     replace_paragraph_text(
         last_paragraph,
@@ -1269,11 +1440,21 @@ def section_nine(writer, last_paragraph):
         "IP 与用户双关键字索引、BF/KMP 关键词检索、基于归并排序的频次与异常排名、阈值筛查与导出；"
         "提高要求中的 AC 自动机、动态扩容与重新散列、五页图形界面也全部实现。"
     )
+    hash_rows = data["hash"]
+    hash_counts = count_repeats(data["hash_raw"])
+    string_counts = string_experiment_facts(data["string_raw"], data["string"])
+    scale = hash_scale_facts(hash_rows)
     writer.body(
-        "实验方面，完成了 1 万/5 万/10 万三档规模、均匀/热点/受控碰撞三种场景、两种散列表、"
-        "四个装填因子的完整矩阵（72 组、288 次正式运行），以及文本长度、关键词长度、重复程度、"
-        "多关键词数量和真实日志端到端检索的字符串实验。所有原始数据、图表与截图都保存在 results 目录，"
+        "实验方面，完成了 1 万/5 万/10 万三档规模（最大 %d 条日志、%d 个不同 IP）、"
+        "均匀/热点/受控碰撞三种场景、两种散列表、四个装填因子的完整矩阵：%d 组，"
+        "每组 1 次预热 + 3 次正式运行，共 %d 次预热、%d 次正式运行（%d 次构建）；"
+        "字符串实验包含 %d 个输入条件 × %d 种算法 = %d 个算法条件（%d 行正式数据），"
+        "以及多关键词和真实日志端到端检索。所有原始数据、图表与截图都保存在 results 目录，"
         "可以用一条命令重新生成。"
+        % (scale["max_logs"], scale["max_distinct"], len(hash_rows),
+           hash_counts["warmup"], hash_counts["formal"], hash_counts["total"],
+           string_counts["input_combos"], string_counts["algorithms"],
+           string_counts["algorithm_conditions"], string_counts["formal"])
     )
     writer.body(
         "系统仍有可以改进的地方：界面只做了单机桌面版，没有做多线程并行匹配；筛查规则是固定的五条，"
@@ -1362,7 +1543,7 @@ def build_report(template_path, output_path):
     section_seven(writer)
     writer = Writer(document, anchors["八、"])
     section_eight(writer)
-    section_nine(Writer(document, anchors["九、"]), last_paragraph)
+    section_nine(Writer(document, anchors["九、"]), last_paragraph, data)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     document.save(str(output_path))
@@ -1388,8 +1569,28 @@ def main(argv=None):
         TEMPLATE_COPY.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(template, TEMPLATE_COPY)
 
+    try:
+        ensure_required_assets()
+    except MissingAssetsError as error:
+        print("报告生成已中止：缺少必需资源，不能输出带占位/缺图的正式文档。")
+        for item in error.missing:
+            print("  - %s" % item)
+        return 3
+    except Exception as error:  # noqa: BLE001 - 结构图脚本自身失败
+        print("报告生成已中止：结构图生成失败：%s" % error)
+        return 3
+
     output = Path(args.out) if args.out else DOCS_DIR / REPORT_NAME
-    path = build_report(template, output)
+    try:
+        path = build_report(template, output)
+    except MissingAssetsError as error:
+        print("报告生成已中止：缺少必需资源：")
+        for item in error.missing:
+            print("  - %s" % item)
+        return 3
+    except PermissionError as error:
+        print("无法写入报告（目标文件可能正被 WPS/Word 打开）：%s" % error)
+        return 4
     print("报告已生成：%s" % path)
     return 0
 

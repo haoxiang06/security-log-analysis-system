@@ -34,3 +34,5 @@ results/quick/
 results/gui_runs/
 # 界面渲染的临时图
 results/tmp/
+# 临时分析脚本目录
+tmp/
