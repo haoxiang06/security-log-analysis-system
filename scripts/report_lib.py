@@ -130,14 +130,16 @@ def insert_caption(anchor, document, text, size=10.5):
     return paragraph
 
 
-def insert_code_block(anchor, document, code, size=9):
+def insert_code_block(anchor, document, code, size=7.5):
     """插入等宽字体的代码块，保留换行与缩进，行距紧凑。"""
     paragraph = document.add_paragraph()
     anchor._p.addprevious(paragraph._p)
     paragraph.paragraph_format.line_spacing = 1.0
     paragraph.paragraph_format.space_before = Pt(3)
     paragraph.paragraph_format.space_after = Pt(6)
-    paragraph.paragraph_format.left_indent = Cm(0.4)
+    paragraph.paragraph_format.left_indent = Cm(0.5)
+    paragraph.paragraph_format.first_line_indent = Pt(0)
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
     lines = code.rstrip("\n").split("\n")
     previous = None
     for index, line in enumerate(lines):

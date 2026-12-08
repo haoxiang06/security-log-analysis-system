@@ -9,10 +9,22 @@
 
 ## 0. 一句话现状
 
-项目可运行、测试全绿（阶段 A 后为 181 通过 / 1 跳过）、完整实验已跑完（散列表 72 组 =
+项目可运行、测试全绿（阶段 B 后为 183 通过 / 1 跳过）、完整实验已跑完（散列表 72 组 =
 72 次预热 + 216 次正式 = 288 次构建；最大 10 万条日志 / 1 万个不同 IP）、报告已生成并
-做过 PDF 渲染抽查、GitHub 私有仓库已推送。**唯一硬缺口是“至少 4 个不同日期的 Git 提交”
-——目前只有 2026-12-07 一天。**
+做过 PDF 渲染检查、GitHub 私有仓库已推送。**硬缺口是“至少 4 个不同日期的 Git 提交”
+——目前只有 2026-12-07 与 2026-12-08 两天，还差两天。**
+
+### 阶段 B 更新（2026-12-08）
+
+* 测试：**183 passed, 1 skipped**（阶段 B 新增 2 项截图裁剪与 manifest 检查）。
+* 截图：新增 `scripts/crop_screenshots.py`，从整窗截图裁剪出 3 张局部图
+  （索引状态与查询摘要、三算法对比表格、待核查记录），manifest 记录来源、SHA-256、
+  裁剪像素框与用途；整窗原图保留。
+* 报告：第五章改为“整窗概览 + 局部细节”共 9 张图、分 4 页，去掉了原先每张截图强制
+  分页造成的大面积空白；代码块改为左对齐、等宽 7.5 pt、左缩进 0.5 cm。
+* 报告当前 **23 张图、18 张表**，LibreOffice 渲染 **56 页**；自动检查无空白页、无图片越界。
+* **Word 复核仍未完成**：本会话 Word COM 返回 `0x80080005 Server execution failed`，
+  无法导出 Word 版 PDF；56 页是 LibreOffice 页数，Word 实际页数需 Codex/用户复核。
 
 ### 阶段 A 更新（2026-12-07，晚于下面第 1–6 节的初版记录）
 
@@ -87,7 +99,7 @@ NumPy 只是 Matplotlib 依赖，没有参与核心算法。
 | 命令 | 作用 | 预期 |
 |---|---|---|
 | `启动程序.bat` | 打开 Tkinter 界面 | 最大化窗口，顶部显示“尚未载入日志” |
-| `运行测试.bat` | `python -m pytest tests -v` | **181 passed, 1 skipped**，约 8～9 秒（阶段 A 后） |
+| `运行测试.bat` | `python -m pytest tests -v` | **183 passed, 1 skipped**，约 8～9 秒（阶段 B 后） |
 | `复现实验.bat` | 环境检查→生成数据→pytest→散列表实验→字符串实验→扩容→绘图 | 约 3 分钟，`results/runs/reproduce_full_*.log` 末尾出现“复现成功” |
 | `生成报告.bat` | `python scripts/build_report.py` | 生成 `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx` |
 
@@ -156,8 +168,9 @@ python scripts\run_resize_demo.py                 :: 动态扩容演示
 | `run_all_experiments.py` | 总控，非 0 退出表示未完成 |
 | `make_charts.py` | 12 张报告图（**故意不带“图 5-x”总标题**，图号由报告统一编排） |
 | `make_diagrams.py` | 框架图、数据流图 |
-| `capture_screenshots.py` | 真实界面截图（需要 pywin32 + 真实显示器） |
-| `build_report.py` | Word 报告生成（约 2700 行，含结构图生成、缺图检查、现场测量测试数） |
+| `capture_screenshots.py` | 真实整窗截图（需要 pywin32 + 真实显示器） |
+| `crop_screenshots.py` | 从整窗截图裁剪 3 张局部图，写回 manifest（可 `--check`） |
+| `build_report.py` | Word 报告生成（约 2800 行，含结构图/局部图生成、缺图检查、现场测量测试数） |
 | `report_lib.py` | docx 排版工具（在锚点前插入段落/图/表/代码块） |
 | `exp_common.py` | 日志、环境检查、结果保存 |
 | `_find_python.bat` | 解释器探测（**纯 ASCII**，原因见第 6 节） |
@@ -178,13 +191,14 @@ test_ac / test_sorting / test_stats / test_dataset / test_gui`。
 - `results/string/`：`string_raw.csv`（504 行）、`string_summary.csv`（126 行）、
   `ac_*.csv`、`log_search_*.csv`、`run_meta.json`。
 - `results/figures/`：12 张 PNG + `figure_index.json`（图名、标题、来源 CSV）。
-- `results/screenshots/`：6 张 PNG + `manifest.json`。
+- `results/screenshots/`：6 张整窗 PNG + 3 张 `detail_*.png` 局部图 + `manifest.json`
+  （局部图条目含来源、SHA-256、裁剪像素框、用途）。
 - `results/runs/`：`reproduce_full_20261207_084735.log` + `reproduce_full_summary.json`。
 - `results/quick/`、`results/gui_runs/`、`results/tmp/`、`docs/_render_tmp/`：临时产物，已忽略。
 
 ### 3.6 文档
 
-- `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx`：20 张图（2 张结构图 + 6 张界面截图 + 12 张实验图）、18 张表；页数以 Word 复核为准。
+- `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx`：23 张图（2 张结构图 + 6 张整窗截图 + 3 张局部截图 + 12 张实验图）、18 张表；LibreOffice 56 页，Word 页数待复核。
 - `docs/零基础学习与操作说明.md`：约 34 KB，含 6 张界面截图、名词速查表、四个函数逐行讲解、
   手算练习与答辩自测。
 - `docs/进度与交接.md`：DSH 的过程记录。
@@ -231,7 +245,7 @@ test_ac / test_sorting / test_stats / test_dataset / test_gui`。
 
 ```text
 D:\anaconda\python.exe -m pytest tests -q
-181 passed, 1 skipped（阶段 A 后；首轮为 161 通过）
+183 passed, 1 skipped（阶段 B 后；首轮为 161 通过）
 ```
 
 跳过项：`test_capacity_exhausted_linear_message` 只对线性探测有意义（`test_hashtable.py`）。
@@ -321,7 +335,7 @@ summary：results\runs\reproduce_full_summary.json
 cd /d "C:\Users\xuhaoxiang\Desktop\大三上\算法与数据结构\安全日志分析系统"
 git log --oneline                      :: 至少 7 个提交，HEAD 以实际输出为准
 git status                             :: 应为空
-python -m pytest tests -q              :: 181 passed, 1 skipped（阶段 A 后）
+python -m pytest tests -q              :: 183 passed, 1 skipped（阶段 B 后）
 python scripts\make_charts.py          :: 重新生成 12 张图
 python scripts\build_report.py         :: 重新生成报告
 ```
@@ -344,9 +358,10 @@ python scripts\build_report.py         :: 重新生成报告
 阶段 A 已于 2026-12-07 完成并提交（`cf34300`）。目前仍只有 **1 天**（2026-12-07），
 不能回填日期、不能空提交。剩余阶段严格按 `docs/DSH下一阶段优化指令.md` 执行：
 
-- **12-08（阶段 B）**：从真实截图裁剪 2～3 张关键局部图（索引状态与查询结果、三算法对比、
-  统计结果），保留整窗原图并在 manifest 记录裁剪范围；调整 `report_lib` 代码样式（左对齐、
-  等宽、保留缩进）；减少无意义强制分页；用微软 Word 重新导出 PDF 逐页检查并记录实际页数；
+- **12-08（阶段 B，已完成）**：已从真实截图裁剪 3 张关键局部图（索引状态与查询摘要、
+  三算法对比表格、待核查记录），manifest 记录来源/哈希/裁剪框；报告改为 9 张截图、4 页；
+  代码块左对齐、等宽 7.5 pt；减少了强制分页。**唯一遗留**：本会话 Word COM 不可用
+  （`0x80080005`），需在 Word 中重新导出 PDF、记录实际页数并放大检查截图。
   更新学习说明中的截图与步骤。
 - **12-09（阶段 C）**：分离“计数路径”和“关闭计数的计时路径”，两者结果必须一致；
   重跑完整实验并保留旧基线；新增“均匀访问实测 vs 理论”图。理论口径：

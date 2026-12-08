@@ -99,7 +99,7 @@ pytest>=7.0
 
 * 原始数据：`results/hash/*.csv`、`results/string/*.csv`
 * 图表：`results/figures/*.png`
-* 界面截图：`results/screenshots/*.png`
+* 界面截图：`results/screenshots/*.png`（6 张整窗 + 3 张由 `crop_screenshots.py` 裁剪的局部图）
 * 运行记录：`results/runs/reproduce_full_*.log`
 
 已完成的一轮真实实验（2026-12-07，散列表首轮、字符串 11:50 重跑）：
@@ -127,9 +127,11 @@ pytest>=7.0
 
 报告沿用老师模板，读取真实 CSV、结构图与截图，输出到 `docs/`。
 生成前会检查全部必需图片和数据；缺图或缺数据时**直接失败**，不会写出带
-“缺少图片”占位的文档。当前报告含 2 张结构图、6 张界面截图、12 张实验图，共 20 张图、
-18 张表。报告页数以 Word 实际分页为准：Codex 于 2026-12-07 用 Word 复核旧版为
-43 个物理页；阶段 A 新增结构图后需要重新用 Word 确认页数，不能沿用旧数字。
+“缺少图片”占位的文档。截图部分采用“整窗概览 + 局部细节”：6 张整窗图加 3 张
+由 `python scripts/crop_screenshots.py` 从原图裁剪的局部图（来源、哈希与裁剪框记录在
+`results/screenshots/manifest.json`）。当前报告含 2 张结构图、9 张界面截图、12 张实验图，
+共 23 张图、18 张表。LibreOffice 渲染为 56 页；Word 实际页数需在 Word 中重新导出确认
+（Codex 2026-12-07 复核旧版为 43 个物理页，之后版式已变化，不能沿用旧数字）。
 
 零基础学习说明见 `docs/零基础学习与操作说明.md`：先跑通五页界面，再看散列表、
 BF/KMP/AC 的通俗解释、四个关键函数的逐行讲解、手算练习（带答案）和答辩自测题。

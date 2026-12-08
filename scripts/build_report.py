@@ -65,6 +65,9 @@ FIG = {
     "shot_compare": SCREENSHOT_DIR / "04_三算法对比.png",
     "shot_stats": SCREENSHOT_DIR / "05_统计分析.png",
     "shot_exp": SCREENSHOT_DIR / "06_实验对比.png",
+    "detail_index": SCREENSHOT_DIR / "detail_index_status.png",
+    "detail_compare": SCREENSHOT_DIR / "detail_compare_table.png",
+    "detail_stats": SCREENSHOT_DIR / "detail_stats_screening.png",
     "build_time": FIGURE_DIR / "hash_build_time.png",
     "asl_success": FIGURE_DIR / "hash_asl_success.png",
     "asl_failed": FIGURE_DIR / "hash_asl_failed.png",
@@ -180,6 +183,13 @@ def generate_diagrams():
     make_diagrams.main()
 
 
+def generate_detail_crops():
+    """调用截图裁剪脚本生成三张界面局部图。"""
+    import crop_screenshots
+
+    crop_screenshots.main([])
+
+
 def ensure_required_assets(fig=None, data=None, generate=True):
     """检查报告必需资源；结构图缺失时先按脚本生成，仍缺图/缺数据则抛错。"""
     fig = FIG if fig is None else fig
@@ -189,6 +199,17 @@ def ensure_required_assets(fig=None, data=None, generate=True):
         if need_diagrams:
             print("结构图缺失，先运行 scripts/make_diagrams.py …")
             generate_diagrams()
+        detail_keys = ("detail_index", "detail_compare", "detail_stats")
+        need_details = any(key in fig and not Path(fig[key]).exists() for key in detail_keys)
+        if need_details:
+            sources = [
+                SCREENSHOT_DIR / "02_索引查询.png",
+                SCREENSHOT_DIR / "04_三算法对比.png",
+                SCREENSHOT_DIR / "05_统计分析.png",
+            ]
+            if all(path.exists() for path in sources):
+                print("界面局部图缺失，先运行 scripts/crop_screenshots.py …")
+                generate_detail_crops()
     missing = collect_missing_assets(fig, data)
     if missing:
         raise MissingAssetsError(missing)
@@ -736,6 +757,8 @@ def section_four(writer):
     writer.body(
         "本章节选关键实现代码并解释设计意图。完整源码随项目交付，目录结构见 README。"
         "下面的代码片段由脚本直接从源文件读取，与实际运行代码一致。"
+        "代码统一使用等宽字体、左对齐，保留源码原有缩进；报告中的折行不影响源文件，"
+        "需要完整实现时请查看对应 .py 文件。"
     )
     writer.h2("1. 代码规模")
     files = code_line_counts()
@@ -937,20 +960,24 @@ def section_five(writer, data):
 
     writer.h2("2. 界面实际运行截图")
     writer.body(
-        "下面六张截图来自真实运行的程序窗口，数据为演示数据集（1500 条、60 个 IP）。"
-        "截图由脚本启动界面、执行真实操作后用系统接口抓取，没有使用绘图软件伪造。"
+        "下面九张图全部来自真实运行的窗口，数据为演示数据集（1500 条、60 个 IP）。"
+        "其中六张是整窗概览，用于展示页面结构与操作入口；三张局部图由 scripts 目录下的裁剪脚本"
+        "从原图按像素裁剪得到，保留原始分辨率，不拉伸放大、不重绘界面，使关键数字在 A4 纸面上可读。"
+        "每张局部图的来源文件、裁剪像素范围和用途都记录在 results/screenshots/manifest.json。"
     )
-    writer.fig("shot_logs", "图5-1 日志管理页面：演示数据、分页列表与选中记录", width=15.5)
     writer.page_break()
-    writer.fig("shot_index", "图5-2 索引查询页面：线性探测索引状态与按 IP 查询历史日志", width=15.5)
+    writer.fig("shot_logs", "图5-1 日志管理页面（整窗）：演示数据、分页列表与选中记录", width=13.5)
+    writer.fig("shot_index", "图5-2 索引查询页面（整窗）：线性探测状态与按 IP 查询", width=13.5)
+    writer.fig("detail_index", "图5-3 索引状态与查询摘要（局部）：容量、装填因子、冲突/扩容次数与查询统计", width=16.5)
     writer.page_break()
-    writer.fig("shot_search", "图5-3 关键词检索页面：AC 自动机一次扫描多个关键词", width=15.5)
+    writer.fig("shot_search", "图5-4 关键词检索页面（整窗）：AC 自动机一次扫描多个关键词", width=13.5)
+    writer.fig("shot_compare", "图5-5 三算法对比对话框（整窗）", width=11.0)
+    writer.fig("detail_compare", "图5-6 三算法对比表格（局部）：匹配数、比较次数、耗时与一致性核对", width=16.5)
     writer.page_break()
-    writer.fig("shot_compare", "图5-4 BF/KMP/AC 三算法对比结果", width=12.5)
+    writer.fig("shot_stats", "图5-7 统计分析页面（整窗）：频次排名、待核查记录与事件分布", width=13.5)
+    writer.fig("detail_stats", "图5-8 待核查记录（局部）：触发原因、阈值与命中关键词", width=16.5)
     writer.page_break()
-    writer.fig("shot_stats", "图5-5 统计分析页面：频次排名、待核查记录与事件分布", width=15.5)
-    writer.page_break()
-    writer.fig("shot_exp", "图5-6 实验对比页面：载入完整实验汇总结果并绘图", width=15.5)
+    writer.fig("shot_exp", "图5-9 实验对比页面（整窗）：载入完整实验汇总结果并绘图", width=13.5)
 
     writer.h2("3. 散列表实验")
     writer.h3("3.1 实验设计")
@@ -979,7 +1006,7 @@ def section_five(writer, data):
         "表5-3 索引构建耗时（均匀访问，装填因子 0.50，中位数）",
         widths=[5.0, 5.0, 5.0],
     )
-    writer.fig("build_time", "图5-7 两种散列表的索引构建耗时（三个场景，装填因子 0.50）", width=15.5)
+    writer.fig("build_time", "图5-10 两种散列表的索引构建耗时（三个场景，装填因子 0.50）", width=15.5)
     writer.body(
         "构建耗时随 N 基本线性增长，10 万条日志约 0.25～0.35 秒。三种场景之间差异不大，"
         "因为构建时间主要花在“为每条日志定位并追加编号”上；受控碰撞场景因为桶链更长、"
@@ -1007,8 +1034,8 @@ def section_five(writer, data):
         "表5-4 装填因子与平均查找长度（N=10 万，均匀访问，2000 次查询）",
         widths=[3.0, 2.8, 2.8, 3.2, 3.2],
     )
-    writer.fig("asl_success", "图5-8 装填因子与成功查询的平均查找长度（N=10 万）", width=15.5)
-    writer.fig("asl_failed", "图5-9 装填因子与失败查询的平均查找长度（N=10 万）", width=15.5)
+    writer.fig("asl_success", "图5-11 装填因子与成功查询的平均查找长度（N=10 万）", width=15.5)
+    writer.fig("asl_failed", "图5-12 装填因子与失败查询的平均查找长度（N=10 万）", width=15.5)
     writer.body(
         "成功查找时，链地址的 ASL 从 1.14 缓慢升到 1.47，与理论 1+α/2 的趋势一致；"
         "线性探测从 1.15 升到 4.45，在 α=0.9 处明显翘起，这是线性探测“一次聚集”的典型表现："
@@ -1046,7 +1073,7 @@ def section_five(writer, data):
         "表5-5 受控碰撞对平均查找长度的影响（N=10 万，装填因子 0.50）",
         widths=[3.0, 3.2, 3.2, 3.2, 3.2],
     )
-    writer.fig("collision", "图5-10 受控碰撞对平均查找长度的影响（N=10 万）", width=13.5)
+    writer.fig("collision", "图5-13 受控碰撞对平均查找长度的影响（N=10 万）", width=13.5)
     collision_row = one(hash_rows, n_logs=scale["max_logs"], scenario="collision",
                         table_kind="linear", target_load=0.5)
     collision_distinct = int(collision_row["distinct_keys"])
@@ -1062,7 +1089,7 @@ def section_five(writer, data):
         % (collision_distinct, collision_avg, collision_capacity)
     )
     writer.h3("3.5 查询耗时")
-    writer.fig("query_time", "图5-11 装填因子与单次成功查询耗时（N=10 万）", width=15.5)
+    writer.fig("query_time", "图5-14 装填因子与单次成功查询耗时（N=10 万）", width=15.5)
     writer.body(
         "单次成功查询的耗时在 2～6 微秒之间。耗时曲线不像 ASL 那样陡峭，是因为 Python 的方法调用、"
         "字典列表访问等固定开销占了很大比例，淹没了比较次数上的差异；碰撞场景的耗时明显更高"
@@ -1083,7 +1110,7 @@ def section_five(writer, data):
         "表5-6 索引构建新增的峰值内存（不含日志本身）",
         widths=[5.0, 5.0, 5.0],
     )
-    writer.fig("memory", "图5-12 IP 索引的新增峰值内存（装填因子 0.50）", width=13.0)
+    writer.fig("memory", "图5-15 IP 索引的新增峰值内存（装填因子 0.50）", width=13.0)
     writer.body(
         "内存测量的范围是“日志已经加载后，建索引这一步新增的峰值”，包含散列表数组与桶内的编号列表，"
         "不包含日志记录、界面和 Python 解释器本身。10 万条日志、装填因子 0.5 时，"
@@ -1137,7 +1164,7 @@ def section_five(writer, data):
         "表5-8 字符串匹配实验矩阵",
         widths=[3.6, 3.6, 5.2, 3.0],
     )
-    writer.fig("str_compares", "图5-13 BF/KMP 的字符比较次数（关键词长度 8）", width=15.5)
+    writer.fig("str_compares", "图5-16 BF/KMP 的字符比较次数（关键词长度 8）", width=15.5)
     rows = []
     for kind, label in (("low_repeat", "低重复"), ("high_repeat", "高重复"), ("stress", "重复前缀压力")):
         case = "stress" if kind == "stress" else "present"
@@ -1158,7 +1185,7 @@ def section_five(writer, data):
         "表5-9 8192 字符文本、关键词长度 8 的实测数据",
         widths=[3.4, 3.2, 3.2, 3.0, 3.0],
     )
-    writer.fig("str_time", "图5-14 BF/KMP 的搜索耗时（关键词长度 8）", width=15.5)
+    writer.fig("str_time", "图5-17 BF/KMP 的搜索耗时（关键词长度 8）", width=15.5)
     writer.body(
         "低重复文本里，两个算法的比较次数几乎相同（8491 与 8485），因为随机文本中关键词的字符很快就不匹配，"
         "BF 的每次尝试只比几次，KMP 也省不下多少。高重复文本里 BF 需要 16060 次比较，"
@@ -1166,7 +1193,7 @@ def section_five(writer, data):
         "这说明 KMP 的优势只在“模式有大量重复前缀、失配后需要回退很多”的文本上明显，"
         "并不能简单地说 KMP 一定比 BF 快。"
     )
-    writer.fig("str_kw", "图5-15 关键词长度对字符比较次数的影响（文本 8192 字符）", width=15.5)
+    writer.fig("str_kw", "图5-18 关键词长度对字符比较次数的影响（文本 8192 字符）", width=15.5)
     writer.body(
         "关键词越长，BF 的每次尝试越贵；KMP 的预处理成本也随关键词变长而增加，但搜索阶段仍然只扫一遍文本。"
         "在压力文本中，关键词从 2 增到 32 时 BF 的比较次数近似按关键词长度线性增长，"
@@ -1195,7 +1222,7 @@ def section_five(writer, data):
         "表5-10 AC 自动机与逐关键词 KMP 的对比（文本 8192 字符）",
         widths=[2.8, 3.2, 3.2, 3.4, 2.8],
     )
-    writer.fig("ac", "图5-16 多关键词：AC 一次扫描与逐关键词 KMP", width=13.5)
+    writer.fig("ac", "图5-19 多关键词：AC 一次扫描与逐关键词 KMP", width=13.5)
     writer.body(
         "AC 的匹配耗时几乎不随模式数变化（5 个模式 2040 µs，50 个模式 2124 µs），因为它只扫一遍文本；"
         "逐关键词 KMP 的匹配耗时从 3854 µs 线性增长到 37180 µs。50 个模式时，AC 的匹配阶段比逐关键词 KMP "
@@ -1225,7 +1252,7 @@ def section_five(writer, data):
         "表5-11 真实日志端到端检索（1 万条日志，20 个关键词）",
         widths=[2.4, 2.4, 2.6, 3.0, 3.0, 2.8],
     )
-    writer.fig("log_search", "图5-17 真实日志端到端检索耗时", width=12.0)
+    writer.fig("log_search", "图5-20 真实日志端到端检索耗时", width=12.0)
     writer.body(
         "端到端场景中 AC 的检索耗时为 119.2 ms，逐关键词 KMP 为 618.1 ms，约 5.2 倍差距；"
         "AC 的预处理 2.9 ms 相比检索耗时可以忽略，而 KMP 的预处理只有 0.06 ms。"

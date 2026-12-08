@@ -46,5 +46,89 @@
       2880,
       1659
     ]
+  },
+  {
+    "file": "detail_index_status.png",
+    "source": "02_索引查询.png",
+    "source_sha256": "4cad134f63d5f0de9c56d76d69664920654b87d3a61d4574c6add714bfbec253",
+    "source_size": [
+      2880,
+      1659
+    ],
+    "crop_box_norm": [
+      0.004,
+      0.125,
+      0.6,
+      0.392
+    ],
+    "crop_box_px": [
+      12,
+      207,
+      1728,
+      650
+    ],
+    "output_size": [
+      1716,
+      443
+    ],
+    "description": "索引查询页局部：线性探测状态、容量/装填因子、查询结果统计",
+    "use": "索引设置、当前索引状态与按 IP 查询摘要（报告图5-3）",
+    "generated_by": "scripts/crop_screenshots.py"
+  },
+  {
+    "file": "detail_compare_table.png",
+    "source": "04_三算法对比.png",
+    "source_sha256": "1f1a241d2ca17e61a5ce32181fb9094ae243bd865d4695b571179607e6be137c",
+    "source_size": [
+      1212,
+      424
+    ],
+    "crop_box_norm": [
+      0.0,
+      0.0,
+      1.0,
+      0.66
+    ],
+    "crop_box_px": [
+      0,
+      0,
+      1212,
+      280
+    ],
+    "output_size": [
+      1212,
+      280
+    ],
+    "description": "三算法对比对话框局部：匹配数、比较次数、预处理与总用时、一致性",
+    "use": "BF/KMP/AC 三算法对比表格与一致性核对（报告图5-6）",
+    "generated_by": "scripts/crop_screenshots.py"
+  },
+  {
+    "file": "detail_stats_screening.png",
+    "source": "05_统计分析.png",
+    "source_sha256": "04f4301375bfb002965a56fda2bcaf0a950196a4d3d37ff8cceba87da60a793c",
+    "source_size": [
+      2880,
+      1659
+    ],
+    "crop_box_norm": [
+      0.44,
+      0.205,
+      0.995,
+      0.548
+    ],
+    "crop_box_px": [
+      1267,
+      340,
+      2866,
+      909
+    ],
+    "output_size": [
+      1599,
+      569
+    ],
+    "description": "统计分析页局部：待核查记录的编号、IP、事件类型与触发原因",
+    "use": "待核查记录与触发原因局部（报告图5-8）",
+    "generated_by": "scripts/crop_screenshots.py"
   }
 ]
