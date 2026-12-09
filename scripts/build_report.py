@@ -13,6 +13,7 @@ import inspect
 import shutil
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -1654,6 +1655,11 @@ def build_report(template_path, output_path):
     section_nine(Writer(document, anchors["九、"]), last_paragraph, data)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    props = document.core_properties
+    props.author = "许浩翔"
+    props.last_modified_by = "许浩翔"
+    props.modified = datetime.now(timezone.utc)
+    props.revision = int(props.revision or 0) + 1
     document.save(str(output_path))
     return output_path
 
