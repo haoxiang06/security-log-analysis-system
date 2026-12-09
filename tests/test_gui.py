@@ -109,6 +109,22 @@ def test_stats_page_run_and_ranking(gui):
     gui.update()
     assert 0 < len(stats_page.rank_tree.get_children()) <= 20
 
+    # 切换到用户维度：表头与关键字都应变用户标识
+    stats_page.dimension_var.set("用户标识")
+    stats_page._change_dimension()
+    gui.update()
+    assert stats_page.rank_tree.heading("key")["text"] == "用户标识"
+    rows = stats_page.rank_tree.get_children()
+    assert rows
+    first_key = stats_page.rank_tree.item(rows[0], "values")[1]
+    assert first_key.startswith("u") or first_key in ("admin", "test", "guest")
+
+    # 切回 IP 维度
+    stats_page.dimension_var.set("IP 地址")
+    stats_page._change_dimension()
+    gui.update()
+    assert stats_page.rank_tree.heading("key")["text"] == "IP 地址"
+
 
 def test_experiment_page_quick_run(gui):
     page = gui.pages[4]

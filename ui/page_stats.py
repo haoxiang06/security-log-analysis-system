@@ -9,12 +9,15 @@ from core.hashtable import ChainedHashTable
 from core.stats import (
     Thresholds,
     collect_stats,
+    export_ranking_csv,
     export_screen_csv,
     rank_stats,
     screen_records,
     summarize,
 )
 from ui.common import ImagePanel, make_treeview, scaled_px, set_tree_rows, show_text_dialog
+
+DIMENSIONS = (("ip", "IP 地址"), ("user", "用户标识"))
 
 RANK_FIELDS = (
     ("total", "总记录数"),
@@ -30,7 +33,8 @@ class StatsPage(ttk.Frame):
     def __init__(self, parent, app):
         super().__init__(parent, padding=8)
         self.app = app
-        self._ip_stats = []
+        self._stats = {"ip": [], "user": []}
+        self._dimension = "ip"
         self._screening = None
         self._summary_pairs = []
         self._build()
@@ -67,7 +71,19 @@ class StatsPage(ttk.Frame):
         buttons.grid(row=1, column=0, sticky="ew", pady=(6, 4))
         ttk.Button(buttons, text="开始统计与筛查", command=self.run_statistics).pack(side="left")
         ttk.Button(buttons, text="导出待核查记录", command=self.export_screening).pack(side="left", padx=8)
-        ttk.Label(buttons, text="排名依据").pack(side="left", padx=(16, 4))
+        ttk.Button(buttons, text="导出完整排名", command=self.export_ranking).pack(side="left")
+        ttk.Label(buttons, text="统计维度").pack(side="left", padx=(12, 4))
+        self.dimension_var = tk.StringVar(value=DIMENSIONS[0][1])
+        dimension_box = ttk.Combobox(
+            buttons,
+            values=[label for _value, label in DIMENSIONS],
+            width=10,
+            state="readonly",
+            textvariable=self.dimension_var,
+        )
+        dimension_box.pack(side="left")
+        dimension_box.bind("<<ComboboxSelected>>", lambda _event: self._change_dimension())
+        ttk.Label(buttons, text="排名依据").pack(side="left", padx=(12, 4))
         self.rank_var = tk.StringVar(value=RANK_FIELDS[0][1])
         rank_box = ttk.Combobox(
             buttons,
@@ -148,13 +164,15 @@ class StatsPage(ttk.Frame):
 
         def work(progress, should_stop):
             started = time.perf_counter()
-            progress("正在按 IP 统计访问次数与异常事件…")
+            progress("正在按 IP 与用户统计访问次数与异常事件…")
             ip_stats = collect_stats(self.app.store, "ip")
+            user_stats = collect_stats(self.app.store, "user")
             progress("正在按阈值筛查待核查记录…")
             screening = screen_records(self.app.store, thresholds, keywords)
             elapsed = time.perf_counter() - started
             return {
                 "ip_stats": ip_stats,
+                "user_stats": user_stats,
                 "screening": screening,
                 "summary": summarize(self.app.store),
                 "elapsed": elapsed,
@@ -165,7 +183,7 @@ class StatsPage(ttk.Frame):
         self.app.start_task("统计分析", work, self._finish_statistics)
 
     def _finish_statistics(self, payload):
-        self._ip_stats = payload["ip_stats"]
+        self._stats = {"ip": payload["ip_stats"], "user": payload["user_stats"]}
         self._screening = payload["screening"]
         self._summary_pairs = payload["summary"]
         self.refresh_ranking()
@@ -185,12 +203,14 @@ class StatsPage(ttk.Frame):
         for value, label in RANK_FIELDS:
             if label == self.rank_var.get():
                 field = value
-        if not self._ip_stats:
+        stats = self._stats[self._dimension]
+        self.rank_tree.heading("key", text="IP 地址" if self._dimension == "ip" else "用户标识")
+        if not stats:
             set_tree_rows(self.rank_tree, [], limit=1)
             return
-        ranked = rank_stats(self._ip_stats, field)[:20]
-        table = ChainedHashTable(capacity=max(16, len(self._ip_stats) * 2), auto_resize=True)
-        for stat in self._ip_stats:
+        ranked = rank_stats(stats, field)[:20]
+        table = ChainedHashTable(capacity=max(16, len(stats) * 2), auto_resize=True)
+        for stat in stats:
             table.put(stat.key, stat)
         rows = []
         for position, (key, count) in enumerate(ranked, start=1):
@@ -262,6 +282,41 @@ class StatsPage(ttk.Frame):
         self.app.set_status("已导出 %d 条待核查记录到 %s" % (count, path))
         messagebox.showinfo("导出完成", "已导出 %d 条待核查记录：\n%s" % (count, path))
 
+    def _change_dimension(self):
+        for value, label in DIMENSIONS:
+            if label == self.dimension_var.get():
+                self._dimension = value
+        self.refresh_ranking()
+        self._draw_figure()
+
+    def export_ranking(self):
+        stats = self._stats.get(self._dimension, [])
+        if not stats:
+            messagebox.showinfo("没有结果", "请先统计，且当前维度没有数据。")
+            return
+        field = "total"
+        for value, label in RANK_FIELDS:
+            if label == self.rank_var.get():
+                field = value
+        dimension_label = "IP" if self._dimension == "ip" else "用户"
+        path = filedialog.asksaveasfilename(
+            title="导出完整排名",
+            defaultextension=".csv",
+            filetypes=[("CSV 文件", "*.csv")],
+            initialfile="ranking_%s.csv" % self._dimension,
+        )
+        if not path:
+            return
+        count = export_ranking_csv(path, stats, field, self._dimension)
+        self.app.set_status(
+            "已导出 %d 条%s排名（依据：%s）到 %s" % (count, dimension_label, self.rank_var.get(), path)
+        )
+        messagebox.showinfo(
+            "导出完成",
+            "已导出 %d 条%s排名（全部名次，依据：%s）：\n%s"
+            % (count, dimension_label, self.rank_var.get(), path),
+        )
+
     def _draw_figure(self):
         from matplotlib.figure import Figure
 
@@ -271,7 +326,8 @@ class StatsPage(ttk.Frame):
         figure.clear()
 
         axis_left = figure.add_subplot(1, 2, 1)
-        top = self._ip_stats[:]
+        top = self._stats.get(self._dimension, [])
+        dimension_label = "IP" if self._dimension == "ip" else "用户"
         if top:
             ranked = rank_stats(top, "access_total")[:10]
             keys = [key for key, _count in ranked]
@@ -281,7 +337,7 @@ class StatsPage(ttk.Frame):
             axis_left.set_xticks(positions)
             axis_left.set_xticklabels(keys, rotation=35, ha="right", fontsize=7)
             axis_left.set_ylabel("访问次数")
-            axis_left.set_title("访问次数前 10 的 IP", fontsize=9)
+            axis_left.set_title("访问次数前 10 的%s" % dimension_label, fontsize=9)
         else:
             axis_left.text(0.5, 0.5, "暂无数据", ha="center", va="center")
             axis_left.axis("off")
@@ -313,9 +369,10 @@ class StatsPage(ttk.Frame):
         self.figure_panel.show_image(path)
 
     def on_data_changed(self):
-        self._ip_stats = []
+        self._stats = {"ip": [], "user": []}
         self._screening = None
         self.summary_label.configure(text="数据已更新，请重新统计")
+        self.rank_tree.heading("key", text="IP 地址" if self._dimension == "ip" else "用户标识")
         set_tree_rows(self.rank_tree, [], limit=1)
         set_tree_rows(self.screen_tree, [], limit=1)
         self.figure_panel.show_message("数据已更新，请点击【开始统计与筛查】")

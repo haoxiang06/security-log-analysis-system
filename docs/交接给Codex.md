@@ -9,10 +9,21 @@
 
 ## 0. 一句话现状
 
-项目可运行、测试全绿（阶段 B 后为 183 通过 / 1 跳过）、完整实验已跑完（散列表 72 组 =
+项目可运行、测试全绿（阶段 C/D 后为 196 通过 / 1 跳过）、完整实验已跑完（散列表 72 组 =
 72 次预热 + 216 次正式 = 288 次构建；最大 10 万条日志 / 1 万个不同 IP）、报告已生成并
 做过 PDF 渲染检查、GitHub 私有仓库已推送。**硬缺口是“至少 4 个不同日期的 Git 提交”
-——目前只有 2026-12-07 与 2026-12-08 两天，还差两天。**
+——目前有 2026-12-07、12-08、12-09 三天，还差一天。**
+
+### 阶段 C/D 更新（2026-12-09）
+
+* 测试：**196 passed, 1 skipped**（计时一致性 6 项、管道 2 项、排名导出 5 项，GUI 增加维度断言）。
+* 计时：所有耗时改为“关闭计数”的独立路径；ASL/冲突/字符比较由另一条计数路径得到，
+  两条路径在每组实验中核对结果一致；`timing_mode=no_counters` 写入 CSV 与元数据。
+* 理论曲线：新增 `hash_asl_theory.png`，线性探测成功 ½(1+1/(1-α))、失败 ½(1+1/(1-α)²)−1，
+  链地址 1+α/2 与 α；实测与理论同图。
+* 统计页：支持 IP/用户维度切换；新增“导出完整排名”，导出全部名次与各计数。
+* 旧基线在 `results/_history/20261209_pre_nocount`；新结果于 2026-12-09 20:37–20:41 实际运行。
+* 报告：24 张图、18 张表，LibreOffice 58 页；Word 复核仍未完成（COM `0x80080005`）。
 
 ### 阶段 B 更新（2026-12-08）
 
@@ -99,7 +110,7 @@ NumPy 只是 Matplotlib 依赖，没有参与核心算法。
 | 命令 | 作用 | 预期 |
 |---|---|---|
 | `启动程序.bat` | 打开 Tkinter 界面 | 最大化窗口，顶部显示“尚未载入日志” |
-| `运行测试.bat` | `python -m pytest tests -v` | **183 passed, 1 skipped**，约 8～9 秒（阶段 B 后） |
+| `运行测试.bat` | `python -m pytest tests -v` | **196 passed, 1 skipped**，约 10～20 秒（阶段 C/D 后） |
 | `复现实验.bat` | 环境检查→生成数据→pytest→散列表实验→字符串实验→扩容→绘图 | 约 3 分钟，`results/runs/reproduce_full_*.log` 末尾出现“复现成功” |
 | `生成报告.bat` | `python scripts/build_report.py` | 生成 `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx` |
 
@@ -198,7 +209,7 @@ test_ac / test_sorting / test_stats / test_dataset / test_gui`。
 
 ### 3.6 文档
 
-- `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx`：23 张图（2 张结构图 + 6 张整窗截图 + 3 张局部截图 + 12 张实验图）、18 张表；LibreOffice 56 页，Word 页数待复核。
+- `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx`：24 张图（2 张结构图 + 6 张整窗截图 + 3 张局部截图 + 13 张实验图）、18 张表；LibreOffice 58 页，Word 页数待复核。
 - `docs/零基础学习与操作说明.md`：约 34 KB，含 6 张界面截图、名词速查表、四个函数逐行讲解、
   手算练习与答辩自测。
 - `docs/进度与交接.md`：DSH 的过程记录。
@@ -245,7 +256,7 @@ test_ac / test_sorting / test_stats / test_dataset / test_gui`。
 
 ```text
 D:\anaconda\python.exe -m pytest tests -q
-183 passed, 1 skipped（阶段 B 后；首轮为 161 通过）
+196 passed, 1 skipped（阶段 C/D 后；首轮为 161 通过）
 ```
 
 跳过项：`test_capacity_exhausted_linear_message` 只对线性探测有意义（`test_hashtable.py`）。
@@ -335,7 +346,7 @@ summary：results\runs\reproduce_full_summary.json
 cd /d "C:\Users\xuhaoxiang\Desktop\大三上\算法与数据结构\安全日志分析系统"
 git log --oneline                      :: 至少 7 个提交，HEAD 以实际输出为准
 git status                             :: 应为空
-python -m pytest tests -q              :: 183 passed, 1 skipped（阶段 B 后）
+python -m pytest tests -q              :: 196 passed, 1 skipped（阶段 C/D 后）
 python scripts\make_charts.py          :: 重新生成 12 张图
 python scripts\build_report.py         :: 重新生成报告
 ```
@@ -363,15 +374,12 @@ python scripts\build_report.py         :: 重新生成报告
   代码块左对齐、等宽 7.5 pt；减少了强制分页。**唯一遗留**：本会话 Word COM 不可用
   （`0x80080005`），需在 Word 中重新导出 PDF、记录实际页数并放大检查截图。
   更新学习说明中的截图与步骤。
-- **12-09（阶段 C）**：分离“计数路径”和“关闭计数的计时路径”，两者结果必须一致；
-  重跑完整实验并保留旧基线；新增“均匀访问实测 vs 理论”图。理论口径：
-  线性探测成功探查次数 ≈ 1/2·(1+1/(1-α))，失败 ≈ 1/2·(1+1/(1-α)²)；
-  本报告 ASL 是关键字比较次数，成功 = 探查数，失败 = 探查数 − 1；
-  链地址成功 ≈ 1+α/2，失败 ≈ α。**不要再用旧建议里的 1+1/(2(1-α))**。
-- **12-10（阶段 D）**：统计页 IP/用户排名切换、“导出完整排名 CSV”（全部排名而非前 20）、
-  空数据/并列/删除后刷新/切换维度/CSV 内容等用例；完整 pytest 与五页功能检查；
-  重新生成报告并用 Word 逐页复核。
-- **12-11（可选）**：最终版式复核与 Git 表刷新。
+- **12-09（阶段 C，已完成）**：计时路径已与计数路径分离，两组结果逐组核对；旧基线在
+  `results/_history/20261209_pre_nocount`；已新增“实测 vs 理论”图（图5-13）。
+- **12-10（阶段 D，已完成）**：统计页已支持 IP/用户维度切换与“导出完整排名”；
+  已补空数据、并列、维度切换、CSV 内容等用例；完整 pytest 通过。
+- **12-11（最后一天）**：用 Word 重新导出 PDF、记录真实页数并逐页检查截图与表格；
+  刷新报告 Git 表、最终提交与推送。这是第 4 个 Git 日期。
 
 每次提交前跑测试，提交信息写清实际变更；同一天多个提交只算一天。
 

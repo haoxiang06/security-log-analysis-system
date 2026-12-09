@@ -175,6 +175,56 @@ def _stats_table(stats):
     return table
 
 
+RANKING_FIELDS = (
+    "rank",
+    "dimension",
+    "key",
+    "rank_field",
+    "total",
+    "access_total",
+    "login_success",
+    "login_failure",
+    "access_success",
+    "access_denied",
+    "abnormal",
+)
+
+
+def export_ranking_csv(path, stats, count_field="total", dimension="ip"):
+    """导出完整排名（全部键，不只前 20 名），并附带各事件计数。
+
+    排名使用与界面相同的归并排序比较器；次数相同按关键字字典序，
+    因此导出的名次与界面显示一致。
+    """
+    import csv
+
+    entries = rank_stats(stats, count_field)
+    table = _stats_table(stats)
+    written = 0
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(RANKING_FIELDS)
+        for position, (key, _count) in enumerate(entries, start=1):
+            stat = table.get(key)
+            writer.writerow(
+                (
+                    position,
+                    dimension,
+                    key,
+                    count_field,
+                    stat.total,
+                    stat.access_total,
+                    stat.login_success,
+                    stat.login_failure,
+                    stat.access_success,
+                    stat.access_denied,
+                    stat.abnormal,
+                )
+            )
+            written += 1
+    return written
+
+
 def screen_records(store, thresholds, keywords=None):
     """按阈值筛出待核查日志。
 

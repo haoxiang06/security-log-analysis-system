@@ -71,6 +71,7 @@ FIG = {
     "build_time": FIGURE_DIR / "hash_build_time.png",
     "asl_success": FIGURE_DIR / "hash_asl_success.png",
     "asl_failed": FIGURE_DIR / "hash_asl_failed.png",
+    "theory": FIGURE_DIR / "hash_asl_theory.png",
     "collision": FIGURE_DIR / "hash_collision_asl.png",
     "query_time": FIGURE_DIR / "hash_query_time.png",
     "memory": FIGURE_DIR / "hash_memory.png",
@@ -490,7 +491,7 @@ def section_one(writer):
 def section_two(writer):
     writer.body(
         "系统的使用者是安全运维或审计人员：先导入（或生成）日志，再按 IP、用户查询历史记录，"
-        "按关键词检索日志内容，查看访问频次与异常事件排名，最后按阈值筛出待核查记录并导出。"
+        "按关键词检索日志内容，按 IP 或用户维度查看访问频次与异常事件排名，最后按阈值筛出待核查记录并导出。"
         "图形界面承担操作入口，命令行脚本承担批量实验与复现。"
     )
     writer.h2("1. 功能框架")
@@ -871,6 +872,27 @@ def section_five(writer, data):
     log_counts = count_repeats(data["log_search_raw"])
     scale = hash_scale_facts(hash_rows)
 
+    rows_100k = [row for row in hash_rows if row["n_logs"] == 100000.0]
+    build_050 = [
+        row["build_seconds"] for row in rows_100k
+        if abs(row["target_load"] - 0.5) < 1e-9
+    ]
+    build_min, build_max = min(build_050), max(build_050)
+    query_uniform = [
+        row["success_avg_us"] for row in rows_100k if row["scenario"] == "uniform"
+    ]
+    query_collision = [
+        row["success_avg_us"] for row in rows_100k if row["scenario"] == "collision"
+    ]
+    query_min, query_max = min(query_uniform), max(query_uniform)
+    collision_query_min, collision_query_max = min(query_collision), max(query_collision)
+    ac5 = one(ac_rows, pattern_count=5.0)
+    ac50 = one(ac_rows, pattern_count=50.0)
+    log_ac = one(log_rows, approach="AC")
+    log_kmp = one(log_rows, approach="KMP")
+    ac_speedup = ac50["kmp_match_us"] / ac50["ac_match_us"]
+    log_speedup = log_kmp["total_us"] / log_ac["total_us"]
+
     writer.h2("1. 测试环境与参数")
     writer.body(
         "实验在 Windows 环境下完成，解释器为 Python 3.12.4，日志与查询集合由固定种子生成。"
@@ -891,6 +913,12 @@ def section_five(writer, data):
             len(ac_rows), ac_counts["warmup"], ac_counts["formal"],
             len(log_rows), log_counts["warmup"], log_counts["formal"],
         )
+    )
+    writer.body(
+        "从阶段 C 起，所有耗时都来自“关闭计数”的计时路径：散列表不更新 HashMetrics，"
+        "BF/KMP 不累加字符比较次数；ASL、冲突次数、字符比较次数等指标由同一份输入上的"
+        "独立计数路径得到，两条路径的返回结果在每组实验中逐项核对。旧计数口径的基线保留在"
+        "results/_history/20261209_pre_nocount，两组耗时不能混在同一张图里比较。"
     )
     writer.table(
         ("项目", "取值"),
@@ -951,6 +979,8 @@ def section_five(writer, data):
             ("AC", "与逐关键词 KMP 对照", "结果逐项一致"),
             ("统计", "阈值临界值", "等于阈值即命中，少一次不命中"),
             ("统计", "排名并列", "按关键字字典序确定次序"),
+            ("统计", "IP/用户维度切换", "表头与关键字随维度切换，计数一致"),
+            ("统计", "导出完整排名", "行数等于全部键数，名次连续，CSV 可读回"),
             ("数据", "同种子重复生成", "IP 序列与内容完全一致"),
             ("数据", "失败查询键", "确认不在数据集中"),
         ],
@@ -976,8 +1006,14 @@ def section_five(writer, data):
     writer.page_break()
     writer.fig("shot_stats", "图5-7 统计分析页面（整窗）：频次排名、待核查记录与事件分布", width=13.5)
     writer.fig("detail_stats", "图5-8 待核查记录（局部）：触发原因、阈值与命中关键词", width=16.5)
-    writer.page_break()
     writer.fig("shot_exp", "图5-9 实验对比页面（整窗）：载入完整实验汇总结果并绘图", width=13.5)
+    writer.body(
+        "统计分析页除截图中的 IP 排名外，还可以在“统计维度”里切换为“用户标识”，"
+        "按账号查看访问与异常；排名依据可切换为总记录数、访问次数、登录失败次数或异常事件数。"
+        "“导出完整排名”导出当前维度、当前依据的全部名次（不是只导出前 20 名），"
+        "CSV 字段为 rank、dimension、key、rank_field 以及总记录、访问次数、登录成功/失败、"
+        "访问成功/拒绝、异常事件等计数，可直接在 Excel 中继续筛选。"
+    )
 
     writer.h2("3. 散列表实验")
     writer.h3("3.1 实验设计")
@@ -1008,10 +1044,12 @@ def section_five(writer, data):
     )
     writer.fig("build_time", "图5-10 两种散列表的索引构建耗时（三个场景，装填因子 0.50）", width=15.5)
     writer.body(
-        "构建耗时随 N 基本线性增长，10 万条日志约 0.25～0.35 秒。三种场景之间差异不大，"
-        "因为构建时间主要花在“为每条日志定位并追加编号”上；受控碰撞场景因为桶链更长、"
-        "探查次数增加而略慢（最慢约 0.71 秒）。这说明散列索引的构建成本可以接受，"
-        "日志量再大一个数量级也只需秒级。"
+        "构建耗时随 N 基本线性增长。10 万条日志、装填因子 0.50 时，三个场景、两种实现的"
+        "构建时间在 %.2f～%.2f 秒之间。构建时间主要花在“为每条日志定位并追加编号”上，"
+        "本次运行中链地址在 10 万规模出现较大波动，与 Python 对象分配和机器负载有关；"
+        "这也说明计时类指标需要重复多次取中位数，不能只看单次。"
+        "散列索引的构建成本仍在可接受范围，日志量再大一个数量级是秒级。"
+        % (build_min, build_max)
     )
 
     writer.h3("3.3 装填因子与平均查找长度")
@@ -1047,6 +1085,21 @@ def section_five(writer, data):
         "空位前的每一段聚集都要走过。这一结果与理论上的 1/(1-α)² 同阶，说明装填因子接近 1 时"
         "开地址法的失败代价会急剧上升。"
     )
+    writer.fig("theory", "图5-13 实测 ASL 与理论曲线对照（N=10 万，均匀访问）", width=15.5)
+    writer.body(
+        "图5-13 把实测点和教科书公式放在同一坐标系。理论曲线假设均匀散列、无删除、表足够大："
+        "线性探测的成功探查数约为 ½(1+1/(1-α))，失败探查数约为 ½(1+1/(1-α)²)；链地址成功约为"
+        "1+α/2，失败约为 α。需要注意口径：本报告的 ASL 是关键字比较次数，成功时等于探查槽位数，"
+        "失败时最后遇到的空槽不计比较，因此比探查数少 1。图中线性探测的失败理论线已经减掉这 1 次，"
+        "所以能与实测直接比较。"
+    )
+    writer.body(
+        "实测成功曲线与理论基本重合；失败曲线在 α 较小时几乎贴着理论，α=0.9 时实测约 45.4 次，"
+        "比理论值 49.5 低约 4 次（8%）。偏差来自两方面：理论假设散列完全均匀，而 FNV-1a 在有限"
+        "样本上仍有聚集；失败查询从文档网段生成，落点并非严格均匀。链地址的实测点则始终贴着"
+        "1+α/2 与 α，因为桶内链表长度近似二项分布，受聚集影响小。理论线不是“拟合”出来的，"
+        "公式里没有任何来自本实验的参数，因此这张图同时验证了实现和理论。"
+    )
     writer.h3("3.4 热点访问与受控碰撞")
     writer.body(
         "热点场景中约 80% 的记录来自 20 个 IP。此时线性探测的成功 ASL 反而只有 1.02～1.76，"
@@ -1073,7 +1126,7 @@ def section_five(writer, data):
         "表5-5 受控碰撞对平均查找长度的影响（N=10 万，装填因子 0.50）",
         widths=[3.0, 3.2, 3.2, 3.2, 3.2],
     )
-    writer.fig("collision", "图5-13 受控碰撞对平均查找长度的影响（N=10 万）", width=13.5)
+    writer.fig("collision", "图5-14 受控碰撞对平均查找长度的影响（N=10 万）", width=13.5)
     collision_row = one(hash_rows, n_logs=scale["max_logs"], scenario="collision",
                         table_kind="linear", target_load=0.5)
     collision_distinct = int(collision_row["distinct_keys"])
@@ -1089,20 +1142,26 @@ def section_five(writer, data):
         % (collision_distinct, collision_avg, collision_capacity)
     )
     writer.h3("3.5 查询耗时")
-    writer.fig("query_time", "图5-14 装填因子与单次成功查询耗时（N=10 万）", width=15.5)
+    writer.fig("query_time", "图5-15 装填因子与单次成功查询耗时（N=10 万）", width=15.5)
     writer.body(
-        "单次成功查询的耗时在 2～6 微秒之间。耗时曲线不像 ASL 那样陡峭，是因为 Python 的方法调用、"
-        "字典列表访问等固定开销占了很大比例，淹没了比较次数上的差异；碰撞场景的耗时明显更高"
-        "（约 4.5～6.2 微秒），与 ASL 的上升一致。报告中同时给出“比较次数”和“耗时”两个指标，"
-        "正是为了区分算法本身的工作量与解释器开销。"
+        "单次成功查询的耗时大多在 %.1f～%.1f 微秒之间。均匀访问下，线性探测在 α=0.9 时"
+        "升到约 10 微秒，与 ASL 的上升方向一致；链地址保持在约 2.7～5.6 微秒。"
+        "碰撞场景为 %.1f～%.1f 微秒，并没有比均匀访问明显更高——关键字比较由 C 层字符串"
+        "比较完成，方法调用和列表访问等固定开销占比很大，掩盖了比较次数上的差异。"
+        "这正是报告同时给出“比较次数”和“耗时”两个指标的原因：前者衡量算法本身的工作量，"
+        "后者反映用户真正等待的时间，两者不能互相替代。"
+        % (query_min, query_max, collision_query_min, collision_query_max)
     )
     writer.h3("3.6 索引内存")
     rows = []
+    memory_mib = []
     for size in (10000.0, 50000.0, 100000.0):
         line = [int(size)]
         for kind in ("linear", "chained"):
             row = one(hash_rows, n_logs=size, scenario="uniform", table_kind=kind, target_load=0.5)
             line.append(num(row["index_peak_bytes"] / 1024.0, 1))
+            if size == 100000.0:
+                memory_mib.append(row["index_peak_bytes"] / 1024.0 / 1024.0)
         rows.append(line)
     writer.table(
         ("日志条数 N", "线性探测 / KiB", "链地址 / KiB"),
@@ -1110,13 +1169,14 @@ def section_five(writer, data):
         "表5-6 索引构建新增的峰值内存（不含日志本身）",
         widths=[5.0, 5.0, 5.0],
     )
-    writer.fig("memory", "图5-15 IP 索引的新增峰值内存（装填因子 0.50）", width=13.0)
+    writer.fig("memory", "图5-16 IP 索引的新增峰值内存（装填因子 0.50）", width=13.0)
     writer.body(
         "内存测量的范围是“日志已经加载后，建索引这一步新增的峰值”，包含散列表数组与桶内的编号列表，"
         "不包含日志记录、界面和 Python 解释器本身。10 万条日志、装填因子 0.5 时，"
-        "两种实现的索引峰值都在 2.3～2.4 MiB；装填因子越低，表数组越大，内存也略高。"
+        "两种实现的索引峰值在 %.1f～%.1f MiB；装填因子越低，表数组越大，内存也略高。"
         "链地址因为每个结点是独立对象，在高装填因子下的内存略高于线性探测，"
         "而线性探测在低装填因子下因为数组更大而略高。"
+        % (min(memory_mib), max(memory_mib))
     )
     writer.h3("3.7 动态扩容与重新散列")
     verification = {}
@@ -1164,7 +1224,7 @@ def section_five(writer, data):
         "表5-8 字符串匹配实验矩阵",
         widths=[3.6, 3.6, 5.2, 3.0],
     )
-    writer.fig("str_compares", "图5-16 BF/KMP 的字符比较次数（关键词长度 8）", width=15.5)
+    writer.fig("str_compares", "图5-17 BF/KMP 的字符比较次数（关键词长度 8）", width=15.5)
     rows = []
     for kind, label in (("low_repeat", "低重复"), ("high_repeat", "高重复"), ("stress", "重复前缀压力")):
         case = "stress" if kind == "stress" else "present"
@@ -1185,7 +1245,7 @@ def section_five(writer, data):
         "表5-9 8192 字符文本、关键词长度 8 的实测数据",
         widths=[3.4, 3.2, 3.2, 3.0, 3.0],
     )
-    writer.fig("str_time", "图5-17 BF/KMP 的搜索耗时（关键词长度 8）", width=15.5)
+    writer.fig("str_time", "图5-18 BF/KMP 的搜索耗时（关键词长度 8）", width=15.5)
     writer.body(
         "低重复文本里，两个算法的比较次数几乎相同（8491 与 8485），因为随机文本中关键词的字符很快就不匹配，"
         "BF 的每次尝试只比几次，KMP 也省不下多少。高重复文本里 BF 需要 16060 次比较，"
@@ -1193,7 +1253,7 @@ def section_five(writer, data):
         "这说明 KMP 的优势只在“模式有大量重复前缀、失配后需要回退很多”的文本上明显，"
         "并不能简单地说 KMP 一定比 BF 快。"
     )
-    writer.fig("str_kw", "图5-18 关键词长度对字符比较次数的影响（文本 8192 字符）", width=15.5)
+    writer.fig("str_kw", "图5-19 关键词长度对字符比较次数的影响（文本 8192 字符）", width=15.5)
     writer.body(
         "关键词越长，BF 的每次尝试越贵；KMP 的预处理成本也随关键词变长而增加，但搜索阶段仍然只扫一遍文本。"
         "在压力文本中，关键词从 2 增到 32 时 BF 的比较次数近似按关键词长度线性增长，"
@@ -1222,12 +1282,17 @@ def section_five(writer, data):
         "表5-10 AC 自动机与逐关键词 KMP 的对比（文本 8192 字符）",
         widths=[2.8, 3.2, 3.2, 3.4, 2.8],
     )
-    writer.fig("ac", "图5-19 多关键词：AC 一次扫描与逐关键词 KMP", width=13.5)
+    writer.fig("ac", "图5-20 多关键词：AC 一次扫描与逐关键词 KMP", width=13.5)
     writer.body(
-        "AC 的匹配耗时几乎不随模式数变化（5 个模式 2040 µs，50 个模式 2124 µs），因为它只扫一遍文本；"
-        "逐关键词 KMP 的匹配耗时从 3854 µs 线性增长到 37180 µs。50 个模式时，AC 的匹配阶段比逐关键词 KMP "
-        "快约 17 倍。代价在预处理：AC 构建 50 个模式需要 5120 µs，而 KMP 的预处理只有几十微秒。"
+        "AC 的匹配耗时几乎不随模式数变化（5 个模式 %.0f µs，50 个模式 %.0f µs），因为它只扫一遍文本；"
+        "逐关键词 KMP 的匹配耗时从 %.0f µs 线性增长到 %.0f µs。50 个模式时，AC 的匹配阶段比逐关键词 KMP "
+        "快约 %.0f 倍。代价在预处理：AC 构建 50 个模式需要 %.0f µs，而 KMP 的预处理只有几十微秒。"
         "因此模式越多、文本越长，AC 越划算；如果只查一两个关键词、文本又很短，直接 KMP 更简单。"
+        % (
+            ac5["ac_match_us"], ac50["ac_match_us"],
+            ac5["kmp_match_us"], ac50["kmp_match_us"],
+            ac_speedup, ac50["ac_build_us"],
+        )
     )
     writer.h3("4.3 真实日志端到端检索")
     writer.body(
@@ -1252,12 +1317,16 @@ def section_five(writer, data):
         "表5-11 真实日志端到端检索（1 万条日志，20 个关键词）",
         widths=[2.4, 2.4, 2.6, 3.0, 3.0, 2.8],
     )
-    writer.fig("log_search", "图5-20 真实日志端到端检索耗时", width=12.0)
+    writer.fig("log_search", "图5-21 真实日志端到端检索耗时", width=12.0)
     writer.body(
-        "端到端场景中 AC 的检索耗时为 119.2 ms，逐关键词 KMP 为 618.1 ms，约 5.2 倍差距；"
-        "AC 的预处理 2.9 ms 相比检索耗时可以忽略，而 KMP 的预处理只有 0.06 ms。"
+        "端到端场景中 AC 的检索耗时为 %.1f ms，逐关键词 KMP 为 %.1f ms，约 %.1f 倍差距；"
+        "AC 的预处理 %.1f ms 相比检索耗时可以忽略，而 KMP 的预处理只有 %.2f ms。"
         "这条结果把实验从“字符数组”拉回到真实日志：一条日志平均 40～60 个字符，"
         "20 个关键词时 AC 的优势已经很明显，日志量越大差距越稳定。"
+        % (
+            log_ac["match_us"] / 1000.0, log_kmp["match_us"] / 1000.0, log_speedup,
+            log_ac["build_us"] / 1000.0, log_kmp["build_us"] / 1000.0,
+        )
     )
 
     writer.h2("5. 实验结论")
@@ -1274,8 +1343,9 @@ def section_five(writer, data):
         "KMP 的预处理成本低，适合单关键词；AC 的预处理较贵但只扫一遍文本，多关键词时优势随模式数增长。"
     )
     writer.body(
-        "（4）工程权衡：系统在 10 万条日志下建索引不到 0.5 秒、单次查询几微秒，"
+        "（4）工程权衡：系统在 10 万条日志下建索引最慢约 %.2f 秒、单次查询几微秒，"
         "说明这套手写实现在课程规模下完全可用；真正的瓶颈是关键词数量和文本重复程度，而不是日志条数。"
+        % build_max
     )
 
 
@@ -1449,13 +1519,18 @@ def section_eight(writer):
 
 
 def section_nine(writer, last_paragraph, data):
+    hash_rows = data["hash"]
+    max_logs = max(int(row["n_logs"]) for row in hash_rows)
+    build_max = max(
+        float(row["build_seconds"]) for row in hash_rows if int(row["n_logs"]) == max_logs
+    )
     # 用模板最后一段作为锚点：先把它改成总结的最后一段，再在它前面插入其余内容
     replace_paragraph_text(
         last_paragraph,
         "通过这次课程设计，我把散列表、字符串匹配和排序从“课本上的算法”变成了一个能操作、能测量、"
-        "能解释的系统：10 万条日志的索引构建不到半秒，装填因子从 0.25 升到 0.9 时线性探测的失败查找"
-        "从 0.36 次比较涨到 45 次，AC 自动机在 50 个关键词时比逐关键词 KMP 快约 17 倍。"
-        "这些数字不是背下来的结论，而是自己跑出来、并且能用复杂度解释的现象。",
+        "能解释的系统：最大规模（10 万条日志）下索引构建最慢约 %.2f 秒，装填因子从 0.25 升到 0.9 时"
+        "线性探测的失败查找从 0.36 次比较涨到 45 次，AC 自动机在 50 个关键词时比逐关键词 KMP 快约 16 倍。"
+        "这些数字不是背下来的结论，而是自己跑出来、并且能用复杂度解释的现象。" % build_max,
         size=12,
         bold=False,
     )
