@@ -891,7 +891,7 @@ def section_five(writer, data):
     log_ac = one(log_rows, approach="AC")
     log_kmp = one(log_rows, approach="KMP")
     ac_speedup = ac50["kmp_match_us"] / ac50["ac_match_us"]
-    log_speedup = log_kmp["total_us"] / log_ac["total_us"]
+    log_speedup = log_kmp["match_us"] / log_ac["match_us"]
 
     writer.h2("1. 测试环境与参数")
     writer.body(
@@ -995,7 +995,6 @@ def section_five(writer, data):
         "从原图按像素裁剪得到，保留原始分辨率，不拉伸放大、不重绘界面，使关键数字在 A4 纸面上可读。"
         "每张局部图的来源文件、裁剪像素范围和用途都记录在 results/screenshots/manifest.json。"
     )
-    writer.page_break()
     writer.fig("shot_logs", "图5-1 日志管理页面（整窗）：演示数据、分页列表与选中记录", width=13.5)
     writer.fig("shot_index", "图5-2 索引查询页面（整窗）：线性探测状态与按 IP 查询", width=13.5)
     writer.fig("detail_index", "图5-3 索引状态与查询摘要（局部）：容量、装填因子、冲突/扩容次数与查询统计", width=16.5)
@@ -1343,9 +1342,10 @@ def section_five(writer, data):
         "KMP 的预处理成本低，适合单关键词；AC 的预处理较贵但只扫一遍文本，多关键词时优势随模式数增长。"
     )
     writer.body(
-        "（4）工程权衡：系统在 10 万条日志下建索引最慢约 %.2f 秒、单次查询几微秒，"
-        "说明这套手写实现在课程规模下完全可用；真正的瓶颈是关键词数量和文本重复程度，而不是日志条数。"
-        % build_max
+        "（4）工程权衡：装填因子 0.50 时，10 万条日志建索引最慢约 %.2f 秒；全矩阵最慢约 %.2f 秒。"
+        "单次查询几微秒，说明这套手写实现在课程规模下完全可用；真正的瓶颈是关键词数量和文本重复程度，"
+        "而不是日志条数。"
+        % (build_max, max(float(row["build_seconds"]) for row in hash_rows if int(row["n_logs"]) == 100000))
     )
 
 
