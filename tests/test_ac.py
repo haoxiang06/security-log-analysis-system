@@ -105,6 +105,17 @@ def test_add_pattern_after_build_invalidates_cache():
     assert pairs == [(1, 1), (0, 2)]
 
 
+def test_build_twice_does_not_duplicate_outputs():
+    """重复 build 不能把 fail 输出重复累加（he/she 是典型前后缀）。"""
+    automaton = ACAutomaton()
+    automaton.add_patterns(["he", "she"])
+    automaton.build()
+    first = merge_sort(automaton.match("she"), match_pair_compare)
+    automaton.build()
+    second = merge_sort(automaton.match("she"), match_pair_compare)
+    assert first == second == [(1, 0), (0, 1)]
+
+
 def test_random_equivalence_with_kmp():
     rng = random.Random(20261207)
     alphabet = "abc中"

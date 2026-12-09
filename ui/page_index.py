@@ -231,6 +231,9 @@ class IndexPage(ttk.Frame):
         self.app.set_status("查询 %s=%s，命中 %d 条" % (found_label, key, len(records)))
 
     def delete_by_id(self):
+        if self.app.task.busy:
+            messagebox.showinfo("请稍候", "后台任务进行中，完成或停止后再修改数据。")
+            return
         text = self.delete_var.get().strip()
         if not text:
             messagebox.showinfo("请输入编号", "请输入要删除的日志编号。")

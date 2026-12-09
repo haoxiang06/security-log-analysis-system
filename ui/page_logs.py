@@ -207,6 +207,9 @@ class LogsPage(ttk.Frame):
         messagebox.showinfo("导出完成", "已导出 %d 条日志：\n%s" % (count, path))
 
     def clear_all(self):
+        if self.app.task.busy:
+            messagebox.showinfo("请稍候", "后台任务进行中，完成或停止后再修改数据。")
+            return
         if len(self.app.store) == 0:
             return
         if not messagebox.askyesno("确认清空", "将清空当前 %d 条日志及其索引，确定吗？" % len(self.app.store)):
@@ -217,6 +220,9 @@ class LogsPage(ttk.Frame):
         self.app.set_status("已清空全部日志")
 
     def delete_selected(self):
+        if self.app.task.busy:
+            messagebox.showinfo("请稍候", "后台任务进行中，完成或停止后再修改数据。")
+            return
         selection = self.tree.selection()
         if not selection:
             messagebox.showinfo("未选择", "请先在表格中选择一条日志。")

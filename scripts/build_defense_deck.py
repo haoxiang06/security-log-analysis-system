@@ -309,7 +309,7 @@ def slide_cover(prs):
     )
     add_text(
         slide, 1.15, 4.25, 8.8, 0.8,
-        "手写两种散列表 · 手写 BF/KMP/AC · 手写归并排序\n10 万条日志 · 72 组实验 · 196 项测试",
+        "手写两种散列表 · 手写 BF/KMP/AC · 手写归并排序\n10 万条日志 · 72 组实验 · 197 项测试",
         size=13, color=rgb("C9D8E4"), line_spacing=1.35,
     )
     add_text(slide, 1.15, 6.15, 7.0, 0.28, "许浩翔  ·  B24041215  ·  信息安全  ·  B240412", size=12, color=WHITE)
@@ -361,7 +361,7 @@ def slide_summary(prs, facts):
     # KPI
     add_kpi(slide, 9.20, 1.85, 1.65, 1.42, "10 万", "条日志", "最大实验规模", TEAL)
     add_kpi(slide, 11.02, 1.85, 1.65, 1.42, "72", "组实验", "3×3×2×4", AMBER)
-    add_kpi(slide, 9.20, 3.45, 1.65, 1.42, "196", "项测试", "1 skipped", GREEN)
+    add_kpi(slide, 9.20, 3.45, 1.65, 1.42, "197", "项测试", "1 skipped", GREEN)
     add_kpi(slide, 11.02, 3.45, 1.65, 1.42, "5", "个页面", "真实可操作", TEAL)
 
     add_rect(slide, 0.78, 5.00, 11.9, 0.02, fill=rgb("DCE5EB"))
@@ -379,7 +379,7 @@ def slide_summary(prs, facts):
         "怎么在内容里找关键词，怎么把异常筛出来并留下证据。"
         "三层：日志用列表保存，用 log_id 串起来；两种手写散列表建双索引；"
         "BF/KMP/AC 做内容匹配；归并排序做排名。"
-        "四个数字：10 万条、72 组、196 项测试、5 个页面。",
+        "四个数字：10 万条、72 组、197 项测试、5 个页面。",
     )
     return slide
 
@@ -745,10 +745,10 @@ def slide_string_results(prs, facts):
 def slide_tests(prs):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     set_background(slide, LIGHT)
-    add_title(slide, "CORRECTNESS", "正确性：不是“跑通了”，是可核对", "196 项通过、1 项跳过；独立参照 + 结构不变量 + GUI 真实操作")
+    add_title(slide, "CORRECTNESS", "正确性：不是“跑通了”，是可核对", "197 项通过、1 项跳过；独立参照 + 结构不变量 + GUI 真实操作")
 
     add_card(slide, 0.70, 1.78, 3.10, 2.15)
-    add_text(slide, 0.92, 1.95, 2.6, 0.75, "196", size=54, bold=True, color=TEAL)
+    add_text(slide, 0.92, 1.95, 2.6, 0.75, "197", size=54, bold=True, color=TEAL)
     add_text(slide, 0.94, 2.78, 2.6, 0.3, "passed", size=14, bold=True, color=GRAY)
     add_text(slide, 0.94, 3.12, 2.6, 0.3, "1 skipped（仅线性探测的容量参数）", size=8, color=GRAY)
 
@@ -781,7 +781,7 @@ def slide_tests(prs):
     add_footer(slide, 10, 16)
     add_notes(
         slide,
-        "196 项通过、1 项跳过。分四层：算法层用独立参照和明确预期；索引层查同步和不变量；"
+        "197 项通过、1 项跳过。分四层：算法层用独立参照和明确预期；索引层查同步和不变量；"
         "界面层真实创建 Tk 控件跑后台任务；工程层查元数据、报告资源和一键复现。"
         "测试不是自己跟自己比，KMP 用朴素扫描对照，排序用内置排序只作 oracle。",
     )
@@ -997,7 +997,7 @@ def slide_backup_code2(prs):
         "self._built = True\n"
         "self._materialize_table()"
     )
-    add_code(slide, 0.65, 1.65, 5.95, 4.55, code1, size=7.6, title="core/ac.py:106  AC build：BFS + fail + 输出传播")
+    add_code(slide, 0.65, 1.65, 5.95, 4.55, code1, size=7.6, title="core/ac.py:109  AC build：BFS + fail + 输出传播")
 
     code2 = (
         "width = 1\n"
@@ -1048,8 +1048,8 @@ def slide_backup_evidence(prs, facts):
     add_card(slide, 6.85, 1.68, 5.75, 2.15)
     add_text(slide, 7.05, 1.82, 5.2, 0.30, "测试与复现", size=12, bold=True, color=GREEN)
     add_text(slide, 7.05, 2.18, 5.2, 1.55,
-             "196 passed / 1 skipped；\n"
-             "18 个测试文件；\n"
+             "197 passed / 1 skipped；\n"
+             "17 个测试模块 + conftest；\n"
              "pytest tests -q；\n"
              "复现实验.bat：环境→数据→测试→实验→图；\n"
              "status=ok，missing=[]。",

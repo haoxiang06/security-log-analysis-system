@@ -32,12 +32,15 @@ _MAX_TABLE_CELLS = 4_000_000
 class ACNode:
     """Trie 结点：孩子表 + 失配指针 + 命中模式编号列表。"""
 
-    __slots__ = ("index", "children", "fail", "outputs", "go_cache")
+    __slots__ = ("index", "children", "fail", "outputs", "own_outputs", "go_cache")
 
     def __init__(self, index):
         self.index = index
         self.children = CharMap(capacity=4)
         self.fail = 0
+        # own_outputs 只存“以本结点结尾”的模式编号；outputs 是传播后的结果。
+        # 分开保存后，重复 build 可以先重置 outputs，不会把 fail 输出重复累加。
+        self.own_outputs = []
         self.outputs = []
         self.go_cache = None
 
@@ -87,7 +90,7 @@ class ACAutomaton:
                 children.put(char, child)
                 self.nodes.append(ACNode(child))
             state = child
-        self.nodes[state].outputs.append(pattern_id)
+        self.nodes[state].own_outputs.append(pattern_id)
         self._built = False
         return pattern_id
 
@@ -105,6 +108,10 @@ class ACAutomaton:
 
     def build(self):
         """构建失配指针、输出传播，并按需生成转移表。"""
+        # 重复 build（例如 build 后再 add_pattern 再 build）时，先把 outputs
+        # 恢复成“本结点自己的模式”，再做传播，避免把 fail 输出重复加一遍。
+        for node in self.nodes:
+            node.outputs = list(node.own_outputs)
         queue = [0]
         head = 0
         self.nodes[0].fail = 0

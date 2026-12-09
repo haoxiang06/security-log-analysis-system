@@ -79,6 +79,7 @@ def main(argv=None):
     mode = "quick" if args.quick else "full"
     log_path = RUNLOG_DIR / ("reproduce_%s_%s.log" % (mode, time.strftime("%Y%m%d_%H%M%S")))
     started_all = time.perf_counter()
+    started_at_text = time.strftime("%Y-%m-%d %H:%M:%S")
     steps = []
     missing = []
     status = "ok"
@@ -185,7 +186,8 @@ def main(argv=None):
         summary = {
             "mode": mode,
             "status": status,
-            "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "started_at": started_at_text,
+            "finished_at": time.strftime("%Y-%m-%d %H:%M:%S"),
             "elapsed_seconds": elapsed,
             "steps_completed": steps,
             "missing": missing,
