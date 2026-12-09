@@ -736,8 +736,8 @@ def slide_string_results(prs, facts):
     add_notes(
         slide,
         "单关键词：压力文本 BF 65480、KMP 16377，差近 4 倍；低重复 8491 vs 8485，几乎一样。"
-        "多关键词：50 个模式 AC 1.92 ms、KMP 30.69 ms，约 16 倍；AC 构建 4.96 ms。"
-        "端到端 AC 87.05 ms、KMP 458.87 ms，约 5.3 倍，结果都是 4019 条/6461 处。",
+        "多关键词：50 个模式 AC 2.03 ms、KMP 31.08 ms，约 15 倍；AC 构建 5.74 ms。"
+        "端到端 AC 103.42 ms、KMP 672.03 ms，约 6.5 倍，结果都是 4019 条/6461 处。",
     )
     return slide
 
