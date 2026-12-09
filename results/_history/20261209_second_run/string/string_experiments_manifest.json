@@ -1,0 +1,112 @@
+{
+  "experiment": "string_suite",
+  "mode": "full",
+  "started_at": "2026-12-09 20:55:37",
+  "updated_at": "2026-12-09 20:55:48",
+  "finished": true,
+  "all_complete": true,
+  "config_path": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\config\\experiments.json",
+  "sections": [
+    {
+      "name": "string",
+      "meta": "string_run_meta.json",
+      "raw": "string_raw.csv",
+      "summary": "string_summary.csv",
+      "raw_rows": 504,
+      "summary_rows": 126,
+      "warmup_rows": 126,
+      "formal_rows": 378,
+      "input_combos": 63,
+      "algorithm_conditions": 126,
+      "completed": 63,
+      "missing": [],
+      "started_at": "2026-12-09 20:55:37",
+      "finished_at": "2026-12-09 20:55:41",
+      "config": {
+        "text_lengths": [
+          128,
+          1024,
+          8192
+        ],
+        "keyword_lengths": [
+          2,
+          8,
+          32
+        ],
+        "text_kinds": [
+          "low_repeat",
+          "high_repeat",
+          "stress"
+        ],
+        "cases": [
+          "present",
+          "absent"
+        ],
+        "repeats": 3,
+        "warmup": 1,
+        "inner_repeats": 20,
+        "base_seed": 20261207
+      }
+    },
+    {
+      "name": "ac",
+      "meta": "ac_run_meta.json",
+      "raw": "ac_raw.csv",
+      "summary": "ac_summary.csv",
+      "raw_rows": 12,
+      "summary_rows": 3,
+      "warmup_rows": 3,
+      "formal_rows": 9,
+      "input_combos": null,
+      "algorithm_conditions": null,
+      "completed": 3,
+      "missing": [],
+      "started_at": "2026-12-09 20:55:41",
+      "finished_at": "2026-12-09 20:55:42",
+      "config": {
+        "pattern_counts": [
+          5,
+          20,
+          50
+        ],
+        "text_length": 8192,
+        "pattern_length": 8,
+        "repeats": 3,
+        "warmup": 1,
+        "log_count": 10000,
+        "log_pattern_count": 20,
+        "base_seed": 20261207
+      }
+    },
+    {
+      "name": "log_search",
+      "meta": "log_search_run_meta.json",
+      "raw": "log_search_raw.csv",
+      "summary": "log_search_summary.csv",
+      "raw_rows": 8,
+      "summary_rows": 2,
+      "warmup_rows": 2,
+      "formal_rows": 6,
+      "input_combos": null,
+      "algorithm_conditions": null,
+      "completed": 1,
+      "missing": [],
+      "started_at": "2026-12-09 20:55:42",
+      "finished_at": "2026-12-09 20:55:48",
+      "config": {
+        "pattern_counts": [
+          5,
+          20,
+          50
+        ],
+        "text_length": 8192,
+        "pattern_length": 8,
+        "repeats": 3,
+        "warmup": 1,
+        "log_count": 10000,
+        "log_pattern_count": 20,
+        "base_seed": 20261207
+      }
+    }
+  ]
+}
