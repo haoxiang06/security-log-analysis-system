@@ -1,9 +1,11 @@
 {
   "experiment": "log_search",
   "mode": "full",
-  "started_at": "2026-12-09 20:41:36",
-  "finished_at": "2026-12-09 20:41:39",
-  "completed": [],
+  "started_at": "2026-12-09 21:30:06",
+  "finished_at": "2026-12-09 21:30:11",
+  "completed": [
+    "logs=10000|patterns=20"
+  ],
   "missing": [],
   "stopped": false,
   "raw_rows": 8,

@@ -1,8 +1,8 @@
 {
   "experiment": "string_suite",
   "mode": "full",
-  "started_at": "2026-12-09 20:41:34",
-  "updated_at": "2026-12-09 20:41:39",
+  "started_at": "2026-12-09 21:30:04",
+  "updated_at": "2026-12-09 21:30:11",
   "finished": true,
   "all_complete": true,
   "config_path": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\config\\experiments.json",
@@ -20,8 +20,8 @@
       "algorithm_conditions": 126,
       "completed": 63,
       "missing": [],
-      "started_at": "2026-12-09 20:41:34",
-      "finished_at": "2026-12-09 20:41:36",
+      "started_at": "2026-12-09 21:30:04",
+      "finished_at": "2026-12-09 21:30:06",
       "config": {
         "text_lengths": [
           128,
@@ -61,8 +61,8 @@
       "algorithm_conditions": null,
       "completed": 3,
       "missing": [],
-      "started_at": "2026-12-09 20:41:36",
-      "finished_at": "2026-12-09 20:41:36",
+      "started_at": "2026-12-09 21:30:06",
+      "finished_at": "2026-12-09 21:30:06",
       "config": {
         "pattern_counts": [
           5,
@@ -89,10 +89,10 @@
       "formal_rows": 6,
       "input_combos": null,
       "algorithm_conditions": null,
-      "completed": 0,
+      "completed": 1,
       "missing": [],
-      "started_at": "2026-12-09 20:41:36",
-      "finished_at": "2026-12-09 20:41:39",
+      "started_at": "2026-12-09 21:30:06",
+      "finished_at": "2026-12-09 21:30:11",
       "config": {
         "pattern_counts": [
           5,

@@ -1,4 +1,4 @@
 pattern_count,text_length,timing_mode,ac_build_us,ac_match_us,ac_total_us,ac_chars,kmp_preprocess_us,kmp_match_us,kmp_total_us,kmp_char_compares,matches,correct,repeats
-5,8192,no_counters,463.2,2004.2,2480.5,8192,7.9,2965.5,2973.4,42471.0,3,True,3
-20,8192,no_counters,2962.7,3081.1,6043.8,8192,46.0,12200.3,12246.3,170180.0,3,True,3
-50,8192,no_counters,4963.5,1920.3,6883.8,8192,55.9,30694.4,30744.8,425281.0,3,True,3
+5,8192,no_counters,668.2,2846.6,3514.8,8192,29.2,4537.8,4574.8,42471.0,3,True,3
+20,8192,no_counters,2393.6,2503.0,5094.5,8192,46.6,13227.2,13273.8,170180.0,3,True,3
+50,8192,no_counters,5735.0,2029.7,7760.1,8192,60.3,31078.0,31136.9,425281.0,3,True,3
