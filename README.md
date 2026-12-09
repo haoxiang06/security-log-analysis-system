@@ -13,6 +13,7 @@
 * 远程仓库（私有）：https://github.com/haoxiang06/security-log-analysis-system
 * 设计报告：`docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx`
 * 零基础学习与操作说明：`docs/零基础学习与操作说明.md`
+* 答辩准备（冲刺手册、PPT、130 题库、全真模拟）：`docs/答辩准备/README.md`
 * 进度与给 Codex 的交接：`docs/进度与交接.md`
 
 ## 1. 快速开始
