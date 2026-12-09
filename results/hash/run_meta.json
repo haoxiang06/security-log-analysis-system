@@ -1,8 +1,8 @@
 {
   "experiment": "hash",
   "mode": "full",
-  "started_at": "2026-12-07 08:47:46",
-  "finished_at": "2026-12-07 08:50:31",
+  "started_at": "2026-12-09 20:37:17",
+  "finished_at": "2026-12-09 20:40:52",
   "completed": [
     "N=10000|uniform|linear|0.25",
     "N=10000|uniform|linear|0.50",
@@ -111,5 +111,9 @@
     "base_seed": 20261207
   },
   "environment": "Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
-  "elapsed_seconds": 164.97371480000038
+  "timing_modes": [
+    "no_counters"
+  ],
+  "measurement_note": "计时路径关闭统计字段与字符比较计数；ASL/冲突等指标由独立计数路径得到。",
+  "elapsed_seconds": 214.73579479999898
 }

@@ -69,6 +69,7 @@ def test_manifest_references_all_sections_and_counts(quick_string_dir):
         assert section["raw"] and (quick_string_dir / section["raw"]).exists()
         assert section["summary"] and (quick_string_dir / section["summary"]).exists()
         assert not section["missing"]
+        assert section["completed"] >= 1, section["name"]
 
 
 def test_manifest_counts_match_csv(quick_string_dir):

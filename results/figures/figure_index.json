@@ -36,6 +36,12 @@
     "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\hash\\hash_summary.csv"
   },
   {
+    "file": "hash_asl_theory.png",
+    "title": "实测与理论 ASL",
+    "caption": "N=10 万、均匀访问；理论公式见 report 第 5.3.3 节，失败比较次数按“空槽不算比较”换算。",
+    "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\hash\\hash_summary.csv"
+  },
+  {
     "file": "string_compares.png",
     "title": "字符比较次数",
     "caption": "关键词存在于文本中；位置单位为 Python 字符下标；耗时中位数来自 3 次运行。",

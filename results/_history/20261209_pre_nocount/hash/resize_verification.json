@@ -1,0 +1,22 @@
+{
+  "verification": {
+    "query_before_resize_ok": true,
+    "removed_count": 150,
+    "deleted_absent_ok": true,
+    "remaining_present_ok": true,
+    "reinsert_ok": true,
+    "all_present_after_reinsert": true,
+    "resize_count": 6,
+    "cleanup_rebuilds": 1,
+    "final_capacity": 673,
+    "final_keys": 300
+  },
+  "rows": 31,
+  "started_at": "2026-12-07 08:51:35",
+  "finished_at": "2026-12-07 08:51:35",
+  "config": {
+    "insert_keys": 300,
+    "start_capacity": 8,
+    "max_load_factor": 0.75
+  }
+}

@@ -1,8 +1,8 @@
 {
   "experiment": "ac",
   "mode": "full",
-  "started_at": "2026-12-07 11:50:48",
-  "finished_at": "2026-12-07 11:50:49",
+  "started_at": "2026-12-09 20:41:36",
+  "finished_at": "2026-12-09 20:41:36",
   "completed": [
     "patterns=5",
     "patterns=20",
@@ -26,5 +26,9 @@
     "log_pattern_count": 20,
     "base_seed": 20261207
   },
-  "environment": "Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+  "environment": "Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "timing_modes": [
+    "no_counters"
+  ],
+  "measurement_note": "计时路径关闭统计字段与字符比较计数；ASL/冲突等指标由独立计数路径得到。"
 }

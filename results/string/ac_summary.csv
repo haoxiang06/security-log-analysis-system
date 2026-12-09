@@ -1,4 +1,4 @@
-pattern_count,text_length,ac_build_us,ac_match_us,ac_total_us,ac_chars,kmp_preprocess_us,kmp_match_us,kmp_total_us,kmp_char_compares,matches,correct,repeats
-5,8192,450.2,1875.4,2413.2,8192,8.5,3466.6,3475.8,42471.0,3,True,3
-20,8192,2049.0,1928.6,3977.6,8192,22.3,13122.3,13152.7,170180.0,3,True,3
-50,8192,5079.9,1935.2,7024.3,8192,55.1,32849.8,32926.6,425281.0,3,True,3
+pattern_count,text_length,timing_mode,ac_build_us,ac_match_us,ac_total_us,ac_chars,kmp_preprocess_us,kmp_match_us,kmp_total_us,kmp_char_compares,matches,correct,repeats
+5,8192,no_counters,463.2,2004.2,2480.5,8192,7.9,2965.5,2973.4,42471.0,3,True,3
+20,8192,no_counters,2962.7,3081.1,6043.8,8192,46.0,12200.3,12246.3,170180.0,3,True,3
+50,8192,no_counters,4963.5,1920.3,6883.8,8192,55.9,30694.4,30744.8,425281.0,3,True,3

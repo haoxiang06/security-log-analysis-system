@@ -55,6 +55,7 @@ STRING_SUMMARY_FIELDS = (
     "keyword_length",
     "case",
     "algorithm",
+    "timing_mode",
     "preprocess_us",
     "search_us",
     "total_us",
@@ -68,6 +69,7 @@ STRING_SUMMARY_FIELDS = (
 AC_SUMMARY_FIELDS = (
     "pattern_count",
     "text_length",
+    "timing_mode",
     "ac_build_us",
     "ac_match_us",
     "ac_total_us",
@@ -85,6 +87,7 @@ LOG_SEARCH_SUMMARY_FIELDS = (
     "approach",
     "n_logs",
     "pattern_count",
+    "timing_mode",
     "build_us",
     "match_us",
     "total_us",

@@ -262,6 +262,66 @@ def chart_memory(hash_rows):
     )
 
 
+def chart_theory(hash_rows):
+    """均匀访问、N=10 万：实测 ASL 与教科书公式对照。
+
+    公式与本项目 ASL 口径对齐：
+    - 线性探测成功：探查数 ≈ 1/2·(1+1/(1-α))，成功比较次数 = 探查数；
+    - 线性探测失败：探查数 ≈ 1/2·(1+1/(1-α)^2)，失败比较次数 = 探查数 − 1（空槽不算比较）；
+    - 链地址成功：≈ 1 + α/2；链地址失败：≈ α。
+    """
+    def linear_success(alpha):
+        return 0.5 * (1.0 + 1.0 / (1.0 - alpha))
+
+    def linear_failed(alpha):
+        return 0.5 * (1.0 + 1.0 / (1.0 - alpha) ** 2) - 1.0
+
+    def chained_success(alpha):
+        return 1.0 + alpha / 2.0
+
+    def chained_failed(alpha):
+        return alpha
+
+    metrics = (
+        ("success_asl", "成功查询平均关键字比较次数", linear_success, chained_success),
+        ("failed_asl", "失败查询平均关键字比较次数", linear_failed, chained_failed),
+    )
+    figure, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    for axis, (metric, ylabel, theory_linear, theory_chained) in zip(axes, metrics):
+        for kind, theory in (("linear", theory_linear), ("chained", theory_chained)):
+            selected = pick(hash_rows, scenario="uniform", table_kind=kind, n_logs=100000.0)
+            selected.sort(key=lambda row: row["actual_load"])
+            xs = [row["actual_load"] for row in selected]
+            ys = [row[metric] for row in selected]
+            axis.plot(xs, ys, marker="o", color=COLORS[kind], label="%s 实测" % KIND_LABEL[kind])
+            axis.plot(
+                xs,
+                [theory(min(value, 0.999)) for value in xs],
+                linestyle="--",
+                color=COLORS[kind],
+                label="%s 理论" % KIND_LABEL[kind],
+            )
+        axis.set_xlabel("实际装填因子")
+        axis.set_ylabel(ylabel)
+        axis.set_ylim(bottom=0)
+        axis.legend(fontsize=8)
+    figure.text(
+        0.5,
+        0.015,
+        "理论曲线假设均匀散列、无删除、充分大的表；实测点为 2000 次查询的平均比较次数。",
+        ha="center",
+        fontsize=8.5,
+        color="#566573",
+    )
+    save_figure(
+        figure,
+        "hash_asl_theory.png",
+        "实测与理论 ASL",
+        "N=10 万、均匀访问；理论公式见 report 第 5.3.3 节，失败比较次数按“空槽不算比较”换算。",
+        HASH_RESULT_DIR / "hash_summary.csv",
+    )
+
+
 def chart_string(hash_unused, string_rows):
     metrics = [
         ("char_compares", "字符比较次数", "string_compares.png", "图 5-7 BF/KMP 的字符比较次数（关键词长 8）"),
@@ -422,6 +482,7 @@ def main():
         chart_collision_compare(hash_rows)
         chart_query_time(hash_rows)
         chart_memory(hash_rows)
+        chart_theory(hash_rows)
 
     if string_rows:
         chart_string(hash_rows, string_rows)

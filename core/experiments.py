@@ -268,6 +268,8 @@ HASH_ROW_FIELDS = (
     "capacity",
     "actual_load",
     "hash_mode",
+    "timing_mode",
+    "metrics_mode",
     "repeat",
     "build_seconds",
     "success_queries",
@@ -302,7 +304,7 @@ def measure_index_peak_bytes(records, kind, capacity, hash_mode):
         hash_mode=hash_mode,
         enable_user_index=False,
     )
-    index.build(records)
+    index.build(records, count_metrics=False)
     current, peak = tracemalloc.get_traced_memory()
     tracemalloc.stop()
     # 防止优化器提前释放；同时确认索引确实建立
@@ -321,16 +323,16 @@ def _time_build(records, kind, capacity, hash_mode):
         enable_user_index=False,
     )
     started = time.perf_counter_ns()
-    index.build(records)
+    index.build(records, count_metrics=False)
     elapsed = time.perf_counter_ns() - started
     return index, elapsed
 
 
 def _time_queries(index, keys):
-    """逐键查找并累计耗时；返回总纳秒数。"""
+    """逐键查找并累计耗时；返回总纳秒数（不更新任何统计字段）。"""
     started = time.perf_counter_ns()
     for key in keys:
-        index.ids_for_ip(key)
+        index.ids_for_ip_no_stats(key)
     return time.perf_counter_ns() - started
 
 
@@ -399,12 +401,53 @@ def run_hash_experiments(
                             records, kind, capacity, hash_mode
                         )
 
+                    # 计数路径：只跑一次，用于 ASL/冲突统计，不计时。
+                    counted_index = LogIndex(
+                        kind=kind,
+                        capacity=capacity,
+                        auto_resize=False,
+                        hash_mode=hash_mode,
+                        enable_user_index=False,
+                    )
+                    counted_index.build(records)
+                    for key in success_keys:
+                        counted_index.ids_for_ip(key)
+                    for key in failed_keys:
+                        counted_index.ids_for_ip(key)
+                    metrics = counted_index.ip_table.metrics
+
+                    success_asl = (
+                        metrics.successful_key_compares / success_count if success_count else 0.0
+                    )
+                    failed_asl = (
+                        metrics.failed_key_compares / failed_count if failed_count else 0.0
+                    )
+                    success_probe_avg = (
+                        metrics.successful_probes / success_count if success_count else 0.0
+                    )
+                    failed_probe_avg = (
+                        metrics.failed_probes / failed_count if failed_count else 0.0
+                    )
+                    collision_inserts = metrics.collision_inserts
+                    collision_key_compares = metrics.collision_key_compares
+                    insert_probes = metrics.insert_probes
+                    max_insert_probes = metrics.max_insert_probes
+
+                    # 计时路径与计数路径必须给出相同的桶内容；用长度和做一次核对。
+                    expected_success_len = 0
+                    for key in success_keys:
+                        expected_success_len += len(counted_index.ids_for_ip_no_stats(key))
+                    expected_failed_len = 0
+                    for key in failed_keys:
+                        expected_failed_len += len(counted_index.ids_for_ip_no_stats(key))
+
                     group_rows = []
+                    last_index = None
                     for repeat in range(warmup + repeats):
                         index, build_ns = _time_build(records, kind, capacity, hash_mode)
                         success_ns = _time_queries(index, success_keys)
                         failed_ns = _time_queries(index, failed_keys)
-                        metrics = index.ip_table.metrics
+                        last_index = index
 
                         row = {
                             "experiment": "hash",
@@ -416,36 +459,22 @@ def run_hash_experiments(
                             "capacity": capacity,
                             "actual_load": actual_distinct / capacity,
                             "hash_mode": hash_mode,
+                            "timing_mode": "no_counters",
+                            "metrics_mode": "counted",
                             "repeat": repeat,
                             "build_seconds": build_ns / 1e9,
                             "success_queries": success_count,
                             "failed_queries": failed_count,
-                            "success_asl": (
-                                metrics.successful_key_compares / success_count
-                                if success_count
-                                else 0.0
-                            ),
-                            "failed_asl": (
-                                metrics.failed_key_compares / failed_count
-                                if failed_count
-                                else 0.0
-                            ),
-                            "success_probe_avg": (
-                                metrics.successful_probes / success_count
-                                if success_count
-                                else 0.0
-                            ),
-                            "failed_probe_avg": (
-                                metrics.failed_probes / failed_count
-                                if failed_count
-                                else 0.0
-                            ),
+                            "success_asl": success_asl,
+                            "failed_asl": failed_asl,
+                            "success_probe_avg": success_probe_avg,
+                            "failed_probe_avg": failed_probe_avg,
                             "success_avg_us": success_ns / success_count / 1000.0,
                             "failed_avg_us": failed_ns / failed_count / 1000.0,
-                            "collision_inserts": metrics.collision_inserts,
-                            "collision_key_compares": metrics.collision_key_compares,
-                            "insert_probes": metrics.insert_probes,
-                            "max_insert_probes": metrics.max_insert_probes,
+                            "collision_inserts": collision_inserts,
+                            "collision_key_compares": collision_key_compares,
+                            "insert_probes": insert_probes,
+                            "max_insert_probes": max_insert_probes,
                             "index_peak_bytes": peak_bytes if repeat == 1 else 0,
                             "seed": seed,
                             "query_seed": query_seed,
@@ -457,6 +486,21 @@ def run_hash_experiments(
                             group_rows.append(row)
                         if repeat_hook is not None:
                             repeat_hook(row)
+
+                    timed_success_len = 0
+                    for key in success_keys:
+                        timed_success_len += len(last_index.ids_for_ip_no_stats(key))
+                    timed_failed_len = 0
+                    for key in failed_keys:
+                        timed_failed_len += len(last_index.ids_for_ip_no_stats(key))
+                    if timed_success_len != expected_success_len:
+                        raise AssertionError(
+                            "计时路径与计数路径的成功查询结果不一致：%s" % label
+                        )
+                    if timed_failed_len != expected_failed_len:
+                        raise AssertionError(
+                            "计时路径与计数路径的失败查询结果不一致：%s" % label
+                        )
 
                     summary = _summarize_hash_group(group_rows)
                     result.summary.append(summary)
@@ -482,6 +526,8 @@ def _summarize_hash_group(rows):
         "capacity": first["capacity"],
         "actual_load": first["actual_load"],
         "hash_mode": first["hash_mode"],
+        "timing_mode": first.get("timing_mode", "no_counters"),
+        "metrics_mode": first.get("metrics_mode", "counted"),
         "repeat": "median",
         "build_seconds": median([row["build_seconds"] for row in rows]),
         "success_queries": first["success_queries"],
@@ -532,6 +578,7 @@ STRING_ROW_FIELDS = (
     "keyword_length",
     "case",
     "algorithm",
+    "timing_mode",
     "repeat",
     "preprocess_us",
     "search_us",
@@ -619,16 +666,25 @@ def run_string_experiments(config=None, progress=None, should_stop=None):
             % (position, len(groups), text_length, keyword_length, kind, case),
         )
 
+        # 计数路径：只跑一次，用于字符比较次数与正确性核对，不计时。
+        bf_counted_positions, bf_compares_counted = bf_search(text, keyword)
+        counted_matcher = KMPMatcher(keyword)
+        kmp_counted_positions, kmp_compares_counted = counted_matcher.search(text)
+        if bf_counted_positions != kmp_counted_positions:
+            raise AssertionError("BF 与 KMP 结果不一致，停止实验")
+        matches_counted = len(bf_counted_positions)
+
         for repeat in range(warmup + repeats):
             rounds = inner if text_length <= 1024 else max(1, inner // 4)
 
-            # BF
+            # BF 计时路径：关闭比较计数
             started = time.perf_counter_ns()
             bf_positions = []
-            bf_compares = 0
             for _ in range(rounds):
-                bf_positions, bf_compares = bf_search(text, keyword)
+                bf_positions, _compares = bf_search(text, keyword, count_compares=False)
             bf_search_ns = time.perf_counter_ns() - started
+            if bf_positions != bf_counted_positions:
+                raise AssertionError("BF 计时路径与计数路径结果不一致")
             bf_row = {
                 "experiment": "string",
                 "text_kind": kind,
@@ -636,27 +692,29 @@ def run_string_experiments(config=None, progress=None, should_stop=None):
                 "keyword_length": keyword_length,
                 "case": case,
                 "algorithm": "BF",
+                "timing_mode": "no_counters",
                 "repeat": repeat,
                 "preprocess_us": 0.0,
                 "search_us": bf_search_ns / rounds / 1000.0,
                 "total_us": bf_search_ns / rounds / 1000.0,
-                "char_compares": bf_compares,
-                "matches": len(bf_positions),
+                "char_compares": bf_compares_counted,
+                "matches": matches_counted,
                 "seed": seed,
                 "started_at": result.started_at,
                 "env": env,
             }
 
-            # KMP：预处理单独计时，搜索再计时
+            # KMP：预处理和搜索都关闭计数后计时
             started = time.perf_counter_ns()
-            matcher = KMPMatcher(keyword)
+            matcher = KMPMatcher(keyword, count_compares=False)
             preprocess_ns = time.perf_counter_ns() - started
             started = time.perf_counter_ns()
             kmp_positions = []
-            kmp_compares = 0
             for _ in range(rounds):
-                kmp_positions, kmp_compares = matcher.search(text)
+                kmp_positions, _compares = matcher.search(text, count_compares=False)
             kmp_search_ns = time.perf_counter_ns() - started
+            if kmp_positions != kmp_counted_positions:
+                raise AssertionError("KMP 计时路径与计数路径结果不一致")
             kmp_row = {
                 "experiment": "string",
                 "text_kind": kind,
@@ -664,17 +722,17 @@ def run_string_experiments(config=None, progress=None, should_stop=None):
                 "keyword_length": keyword_length,
                 "case": case,
                 "algorithm": "KMP",
+                "timing_mode": "no_counters",
                 "repeat": repeat,
                 "preprocess_us": preprocess_ns / 1000.0,
                 "search_us": kmp_search_ns / rounds / 1000.0,
                 "total_us": (preprocess_ns + kmp_search_ns / rounds) / 1000.0,
-                "char_compares": kmp_compares,
-                "matches": len(kmp_positions),
+                "char_compares": kmp_compares_counted,
+                "matches": matches_counted,
                 "seed": seed,
                 "started_at": result.started_at,
                 "env": env,
             }
-            assert bf_positions == kmp_positions, "BF 与 KMP 结果不一致，停止实验"
 
             for row in (bf_row, kmp_row):
                 result.rows.append(row)
@@ -717,6 +775,7 @@ def _summarize_string(rows):
                 "keyword_length": keyword_length,
                 "case": case,
                 "algorithm": algorithm,
+                "timing_mode": bucket[0].get("timing_mode", "no_counters"),
                 "preprocess_us": median([row["preprocess_us"] for row in bucket]),
                 "search_us": median([row["search_us"] for row in bucket]),
                 "total_us": median([row["total_us"] for row in bucket]),
@@ -742,6 +801,7 @@ AC_ROW_FIELDS = (
     "experiment",
     "pattern_count",
     "text_length",
+    "timing_mode",
     "repeat",
     "ac_build_us",
     "ac_match_us",
@@ -812,43 +872,62 @@ def run_ac_experiments(config=None, progress=None, should_stop=None):
                 + working_text[start + len(patterns[index]):]
             )
 
+        # 计数路径：只跑一次，用于字符比较/统计与正确性核对，不计时。
+        counted_automaton = ACAutomaton(track_stats=True)
+        counted_automaton.add_patterns(patterns)
+        counted_automaton.build()
+        counted_ac_matches = counted_automaton.match(working_text)
+        counted_ac_sorted = merge_sort(counted_ac_matches, lambda a, b: _num_compare(a, b))
+        counted_matchers = [KMPMatcher(pattern) for pattern in counted_automaton.patterns]
+        counted_kmp_matches, kmp_compares = kmp_search_all_pairs(
+            working_text, counted_automaton.patterns, counted_matchers
+        )
+        counted_kmp_sorted = merge_sort(counted_kmp_matches, lambda a, b: _num_compare(a, b))
+        if counted_ac_sorted != counted_kmp_sorted:
+            raise AssertionError("计数路径下 AC 与逐关键词 KMP 结果不一致")
+
         for repeat in range(warmup + repeats):
             started = time.perf_counter_ns()
-            automaton = ACAutomaton(track_stats=True)
+            automaton = ACAutomaton(track_stats=False)
             automaton.add_patterns(patterns)
             automaton.build()
             ac_build_ns = time.perf_counter_ns() - started
 
             started = time.perf_counter_ns()
-            ac_matches = automaton.match(working_text)
+            ac_matches = automaton.match(working_text, collect_stats=False)
             ac_match_ns = time.perf_counter_ns() - started
             ac_matches_sorted = merge_sort(
                 ac_matches, lambda a, b: _num_compare(a, b)
             )
 
             started = time.perf_counter_ns()
-            matchers = [KMPMatcher(pattern) for pattern in automaton.patterns]
+            matchers = [KMPMatcher(pattern, count_compares=False) for pattern in automaton.patterns]
             kmp_preprocess_ns = time.perf_counter_ns() - started
 
             started = time.perf_counter_ns()
-            kmp_matches, kmp_compares = kmp_search_all_pairs(
-                working_text, automaton.patterns, matchers
-            )
+            kmp_matches = []
+            for pattern_id, matcher in enumerate(matchers):
+                positions, _compares = matcher.search(working_text, count_compares=False)
+                for start in positions:
+                    kmp_matches.append((pattern_id, start))
             kmp_match_ns = time.perf_counter_ns() - started
             kmp_matches_sorted = merge_sort(kmp_matches, lambda a, b: _num_compare(a, b))
 
             correct = ac_matches_sorted == kmp_matches_sorted
+            if not correct or ac_matches_sorted != counted_ac_sorted:
+                raise AssertionError("AC 计时路径与计数路径结果不一致")
 
             row = {
                 "experiment": "ac",
                 "pattern_count": int(pattern_count),
                 "text_length": text_length,
+                "timing_mode": "no_counters",
                 "repeat": repeat,
                 "ac_build_us": ac_build_ns / 1000.0,
                 "ac_match_us": ac_match_ns / 1000.0,
                 "ac_total_us": (ac_build_ns + ac_match_ns) / 1000.0,
-                "ac_chars": automaton.stats["chars"],
-                "ac_cache_hits": automaton.stats["cache_hits"],
+                "ac_chars": counted_automaton.stats["chars"],
+                "ac_cache_hits": counted_automaton.stats["cache_hits"],
                 "kmp_preprocess_us": kmp_preprocess_ns / 1000.0,
                 "kmp_match_us": kmp_match_ns / 1000.0,
                 "kmp_total_us": (kmp_preprocess_ns + kmp_match_ns) / 1000.0,
@@ -860,7 +939,6 @@ def run_ac_experiments(config=None, progress=None, should_stop=None):
                 "env": env,
             }
             result.rows.append(row)
-            assert correct, "AC 与逐关键词 KMP 结果不一致，停止实验"
 
         result.completed.append("patterns=%d" % pattern_count)
 
@@ -889,6 +967,7 @@ def _summarize_ac(rows):
             {
                 "pattern_count": count,
                 "text_length": bucket[0]["text_length"],
+                "timing_mode": bucket[0].get("timing_mode", "no_counters"),
                 "ac_build_us": median([row["ac_build_us"] for row in bucket]),
                 "ac_match_us": median([row["ac_match_us"] for row in bucket]),
                 "ac_total_us": median([row["ac_total_us"] for row in bucket]),
@@ -912,6 +991,7 @@ LOG_SEARCH_FIELDS = (
     "n_logs",
     "pattern_count",
     "approach",
+    "timing_mode",
     "repeat",
     "build_us",
     "match_us",
@@ -953,6 +1033,29 @@ def run_log_search_experiments(config=None, progress=None, should_stop=None):
 
     _call_progress(progress, "端到端检索：%d 条日志，%d 个关键词" % (log_count, len(keywords)))
 
+    # 计数路径：只跑一次，用于比较次数与正确性核对，不计时。
+    counted_automaton = ACAutomaton(track_stats=False)
+    counted_automaton.add_patterns(keywords)
+    counted_automaton.build()
+    counted_ac_matches = counted_automaton.match_texts(
+        list(enumerate(messages)), collect_stats=False
+    )
+    counted_ac_sorted = merge_sort(counted_ac_matches, lambda a, b: _num_compare(a, b))
+    counted_matchers = [KMPMatcher(keyword) for keyword in counted_automaton.patterns]
+    counted_kmp_matches = []
+    kmp_compares = 0
+    for log_index in range(len(messages)):
+        text = messages[log_index]
+        for pattern_id in range(len(counted_matchers)):
+            positions, compares = counted_matchers[pattern_id].search(text)
+            kmp_compares += compares
+            for start in positions:
+                counted_kmp_matches.append((pattern_id, start, log_index))
+    counted_kmp_sorted = merge_sort(counted_kmp_matches, lambda a, b: _num_compare(a, b))
+    if counted_ac_sorted != counted_kmp_sorted:
+        raise AssertionError("计数路径下端到端 AC 与 KMP 结果不一致")
+    expected_matched_logs = len(_distinct_log_ids(counted_kmp_matches, 2))
+
     for repeat in range(warmup + repeats):
         started = time.perf_counter_ns()
         automaton = ACAutomaton(track_stats=False)
@@ -961,37 +1064,40 @@ def run_log_search_experiments(config=None, progress=None, should_stop=None):
         ac_build_ns = time.perf_counter_ns() - started
 
         started = time.perf_counter_ns()
-        ac_matches = automaton.match_texts(list(enumerate(messages)))
+        ac_matches = automaton.match_texts(list(enumerate(messages)), collect_stats=False)
         ac_match_ns = time.perf_counter_ns() - started
-        ac_logs = _distinct_log_ids(ac_matches, 2)
         ac_sorted = merge_sort(ac_matches, lambda a, b: _num_compare(a, b))
+        if ac_sorted != counted_ac_sorted:
+            raise AssertionError("AC 计时路径与计数路径结果不一致")
 
         started = time.perf_counter_ns()
-        matchers = [KMPMatcher(keyword) for keyword in automaton.patterns]
+        matchers = [KMPMatcher(keyword, count_compares=False) for keyword in automaton.patterns]
         kmp_build_ns = time.perf_counter_ns() - started
 
         started = time.perf_counter_ns()
         kmp_matches = []
-        kmp_compares = 0
         for log_index in range(len(messages)):
             text = messages[log_index]
             for pattern_id in range(len(matchers)):
-                positions, compares = matchers[pattern_id].search(text)
-                kmp_compares += compares
+                positions, _compares = matchers[pattern_id].search(
+                    text, count_compares=False
+                )
                 for start in positions:
                     kmp_matches.append((pattern_id, start, log_index))
         kmp_match_ns = time.perf_counter_ns() - started
         kmp_sorted = merge_sort(kmp_matches, lambda a, b: _num_compare(a, b))
         correct = ac_sorted == kmp_sorted
+        if not correct:
+            raise AssertionError("端到端检索中 AC 与 KMP 结果不一致")
 
         for approach, build_ns, match_ns, matches, matched_logs, compares in (
-            ("AC", ac_build_ns, ac_match_ns, ac_matches, len(ac_logs), 0),
+            ("AC", ac_build_ns, ac_match_ns, ac_matches, expected_matched_logs, 0),
             (
                 "KMP",
                 kmp_build_ns,
                 kmp_match_ns,
                 kmp_matches,
-                len(_distinct_log_ids(kmp_matches, 2)),
+                expected_matched_logs,
                 kmp_compares,
             ),
         ):
@@ -1001,6 +1107,7 @@ def run_log_search_experiments(config=None, progress=None, should_stop=None):
                     "n_logs": log_count,
                     "pattern_count": len(keywords),
                     "approach": approach,
+                    "timing_mode": "no_counters",
                     "repeat": repeat,
                     "build_us": build_ns / 1000.0,
                     "match_us": match_ns / 1000.0,
@@ -1016,6 +1123,7 @@ def run_log_search_experiments(config=None, progress=None, should_stop=None):
             )
         assert correct, "端到端检索中 AC 与 KMP 结果不一致"
 
+    result.completed.append("logs=%d|patterns=%d" % (log_count, len(keywords)))
     result.summary = _summarize_log_search(result.rows)
     return result.finish()
 
@@ -1044,6 +1152,7 @@ def _summarize_log_search(rows):
             {
                 "approach": approach,
                 "n_logs": values[0]["n_logs"],
+                "timing_mode": values[0].get("timing_mode", "no_counters"),
                 "pattern_count": values[0]["pattern_count"],
                 "build_us": median([row["build_us"] for row in values]),
                 "match_us": median([row["match_us"] for row in values]),

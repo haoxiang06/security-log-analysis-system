@@ -1,0 +1,30 @@
+{
+  "experiment": "ac",
+  "mode": "full",
+  "started_at": "2026-12-07 11:50:48",
+  "finished_at": "2026-12-07 11:50:49",
+  "completed": [
+    "patterns=5",
+    "patterns=20",
+    "patterns=50"
+  ],
+  "missing": [],
+  "stopped": false,
+  "raw_rows": 12,
+  "summary_rows": 3,
+  "config": {
+    "pattern_counts": [
+      5,
+      20,
+      50
+    ],
+    "text_length": 8192,
+    "pattern_length": 8,
+    "repeats": 3,
+    "warmup": 1,
+    "log_count": 10000,
+    "log_pattern_count": 20,
+    "base_seed": 20261207
+  },
+  "environment": "Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+}

@@ -248,14 +248,14 @@ class ACAutomaton:
                 return cached
         return self._goto(state, char)
 
-    def match_texts(self, texts_with_ids):
+    def match_texts(self, texts_with_ids, collect_stats=True):
         """对多段文本连续匹配，返回 [(模式编号, 起点, 文本编号), ...]。
 
         状态机在文本之间重置为根结点（每段文本互相独立）。
         """
         results = []
         for text_id, text in texts_with_ids:
-            for pattern_id, start in self.match(text):
+            for pattern_id, start in self.match(text, collect_stats=collect_stats):
                 results.append((pattern_id, start, text_id))
         return results
 

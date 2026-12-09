@@ -34,27 +34,35 @@ def run_command(label, args, log, log_handle, timeout=None):
     command = [PYTHON] + args
     log("命令：%s" % " ".join(command))
     started = time.perf_counter()
-    process = subprocess.run(
+    # 逐行读取子进程输出：实验脚本会打印几十行进度，若用 capture_output
+    # 一次性读取，管道缓冲区写满后子进程会阻塞、父进程又在等它结束，造成死锁。
+    process = subprocess.Popen(
         command,
         cwd=str(PROJECT_ROOT),
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
         text=True,
         encoding="utf-8",
         errors="replace",
-        timeout=timeout,
+        bufsize=1,
     )
+    assert process.stdout is not None
+    for line in process.stdout:
+        line = line.rstrip("\n")
+        print(line, flush=True)
+        log_handle.write(line + "\n")
+        log_handle.flush()
+    try:
+        returncode = process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+        log("%s 超时，已终止" % label)
+        raise StepFailure("%s 超时" % label)
     elapsed = time.perf_counter() - started
-    if process.stdout:
-        for line in process.stdout.splitlines():
-            print(line, flush=True)
-            log_handle.write(line + "\n")
-    if process.stderr:
-        for line in process.stderr.splitlines():
-            print(line, flush=True)
-            log_handle.write("[stderr] " + line + "\n")
-    log("结束：%s（%.1f 秒，退出码 %d）" % (label, elapsed, process.returncode))
-    if process.returncode != 0:
-        raise StepFailure("%s 失败，退出码 %d" % (label, process.returncode))
+    log("结束：%s（%.1f 秒，退出码 %d）" % (label, elapsed, returncode))
+    if returncode != 0:
+        raise StepFailure("%s 失败，退出码 %d" % (label, returncode))
     return elapsed
 
 

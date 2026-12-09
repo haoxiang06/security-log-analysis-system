@@ -15,7 +15,7 @@ class EmptyPatternError(ValueError):
     """关键词为空。"""
 
 
-def bf_search(text, pattern):
+def bf_search(text, pattern, count_compares=True):
     """BF（Brute Force）：每个起点逐字符比较。
 
     返回 (positions, compare_count)。
@@ -36,7 +36,8 @@ def bf_search(text, pattern):
     for start in range(n - m + 1):
         offset = 0
         while offset < m:
-            compares += 1
+            if count_compares:
+                compares += 1
             if text[start + offset] != pattern[offset]:
                 break
             offset += 1
@@ -45,7 +46,7 @@ def bf_search(text, pattern):
     return positions, compares
 
 
-def build_prefix_table(pattern):
+def build_prefix_table(pattern, count_compares=True):
     """构造 KMP 的前缀表（最长相等前后缀长度）。
 
     table[i] 表示 pattern[0..i] 的最长相等前缀（不含自身）长度。
@@ -62,7 +63,8 @@ def build_prefix_table(pattern):
     length = 0  # 当前已匹配的前缀长度
     index = 1
     while index < m:
-        compares += 1
+        if count_compares:
+            compares += 1
         if pattern[index] == pattern[length]:
             length += 1
             table[index] = length
@@ -76,7 +78,7 @@ def build_prefix_table(pattern):
     return table, compares
 
 
-def kmp_search(text, pattern, prefix_table=None):
+def kmp_search(text, pattern, prefix_table=None, count_compares=True):
     """KMP：利用前缀表，匹配失败时只回退关键词指针。
 
     返回 (positions, compare_count)。预处理耗时另计，不包含在这里。
@@ -96,7 +98,8 @@ def kmp_search(text, pattern, prefix_table=None):
     matched = 0
     index = 0
     while index < n:
-        compares += 1
+        if count_compares:
+            compares += 1
         if text[index] == pattern[matched]:
             index += 1
             matched += 1
@@ -119,13 +122,15 @@ class KMPMatcher:
 
     __slots__ = ("pattern", "table", "preprocess_compares", "length")
 
-    def __init__(self, pattern):
+    def __init__(self, pattern, count_compares=True):
         self.pattern = pattern
-        self.table, self.preprocess_compares = build_prefix_table(pattern)
+        self.table, self.preprocess_compares = build_prefix_table(
+            pattern, count_compares=count_compares
+        )
         self.length = len(pattern)
 
-    def search(self, text):
-        return kmp_search(text, self.pattern, self.table)
+    def search(self, text, count_compares=True):
+        return kmp_search(text, self.pattern, self.table, count_compares=count_compares)
 
 
 def bf_search_all_pairs(text, keywords):

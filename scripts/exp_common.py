@@ -117,6 +117,16 @@ def save_result(
         "config": result.config,
         "environment": environment_summary(),
     }
+    timing_modes = []
+    for row in result.rows:
+        value = row.get("timing_mode")
+        if value and value not in timing_modes:
+            timing_modes.append(value)
+    if timing_modes:
+        meta["timing_modes"] = timing_modes
+        meta["measurement_note"] = (
+            "计时路径关闭统计字段与字符比较计数；ASL/冲突等指标由独立计数路径得到。"
+        )
     if extra:
         meta.update(extra)
     meta_path = out_dir / meta_name

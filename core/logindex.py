@@ -54,25 +54,36 @@ class LogIndex:
         self.built_records = 0
 
     # ---------- 构建与维护 ----------
-    def build(self, records):
-        """从日志序列一次性重建两个索引，返回构建的日志条数。"""
+    def build(self, records, count_metrics=True):
+        """从日志序列一次性重建两个索引，返回构建的日志条数。
+
+        count_metrics=False 时走 put_no_stats 路径，不更新任何统计字段，
+        供"关闭计数"的计时实验使用；两种路径写入的索引内容完全相同。
+        """
         self.ip_table.clear()
-        self.ip_table.reset_metrics()
+        if count_metrics:
+            self.ip_table.reset_metrics()
         if self.user_table is not None:
             self.user_table.clear()
-            self.user_table.reset_metrics()
+            if count_metrics:
+                self.user_table.reset_metrics()
         count = 0
         for record in records:
-            self.add(record)
+            self.add(record, count_metrics=count_metrics)
             count += 1
         self.built_records = count
         return count
 
-    def add(self, record):
+    def add(self, record, count_metrics=True):
         """新增一条日志：两个索引都把编号追加到对应键的桶里。"""
-        self.ip_table.put(record.ip, record.log_id, append=True)
+        if count_metrics:
+            self.ip_table.put(record.ip, record.log_id, append=True)
+            if self.user_table is not None:
+                self.user_table.put(record.user_id, record.log_id, append=True)
+            return
+        self.ip_table.put_no_stats(record.ip, record.log_id, append=True)
         if self.user_table is not None:
-            self.user_table.put(record.user_id, record.log_id, append=True)
+            self.user_table.put_no_stats(record.user_id, record.log_id, append=True)
 
     def remove(self, record):
         """删除一条日志：两个索引同步移除该编号。"""
@@ -92,6 +103,13 @@ class LogIndex:
     def ids_for_ip(self, ip):
         """返回该 IP 的日志编号列表（内部列表，只读）；不存在时返回空列表。"""
         found, bucket = self.ip_table.find(ip)
+        if not found:
+            return []
+        return bucket
+
+    def ids_for_ip_no_stats(self, ip):
+        """与 ids_for_ip 相同，但不更新查询统计（计时路径使用）。"""
+        found, bucket = self.ip_table.find_no_stats(ip)
         if not found:
             return []
         return bucket

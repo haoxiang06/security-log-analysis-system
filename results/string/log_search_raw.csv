@@ -1,9 +1,9 @@
-experiment,n_logs,pattern_count,approach,repeat,build_us,match_us,total_us,matched_logs,matches,char_compares,correct,seed,started_at,env
-log_search,10000,20,AC,0,2422.6,74730.4,77153.0,4019,6461,0,1,20261210,2026-12-07 11:50:49,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
-log_search,10000,20,KMP,0,37.5,447990.0,448027.5,4019,6461,5874632,1,20261210,2026-12-07 11:50:49,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
-log_search,10000,20,AC,1,2406.6,76804.1,79210.7,4019,6461,0,1,20261210,2026-12-07 11:50:49,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
-log_search,10000,20,KMP,1,38.4,446746.5,446784.9,4019,6461,5874632,1,20261210,2026-12-07 11:50:49,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
-log_search,10000,20,AC,2,2317.5,76752.3,79069.8,4019,6461,0,1,20261210,2026-12-07 11:50:49,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
-log_search,10000,20,KMP,2,48.0,453777.8,453825.8,4019,6461,5874632,1,20261210,2026-12-07 11:50:49,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
-log_search,10000,20,AC,3,2419.2,80165.1,82584.3,4019,6461,0,1,20261210,2026-12-07 11:50:49,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
-log_search,10000,20,KMP,3,43.5,552149.6,552193.1,4019,6461,5874632,1,20261210,2026-12-07 11:50:49,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+experiment,n_logs,pattern_count,approach,timing_mode,repeat,build_us,match_us,total_us,matched_logs,matches,char_compares,correct,seed,started_at,env
+log_search,10000,20,AC,no_counters,0,2282.1,75571.0,77853.1,4019,6461,0,1,20261210,2026-12-09 20:41:36,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+log_search,10000,20,KMP,no_counters,0,60.0,435130.4,435190.4,4019,6461,5874632,1,20261210,2026-12-09 20:41:36,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+log_search,10000,20,AC,no_counters,1,2326.9,84816.7,87143.6,4019,6461,0,1,20261210,2026-12-09 20:41:36,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+log_search,10000,20,KMP,no_counters,1,50.5,471292.8,471343.3,4019,6461,5874632,1,20261210,2026-12-09 20:41:36,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+log_search,10000,20,AC,no_counters,2,3805.7,87052.5,90858.2,4019,6461,0,1,20261210,2026-12-09 20:41:36,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+log_search,10000,20,KMP,no_counters,2,49.7,458871.7,458921.4,4019,6461,5874632,1,20261210,2026-12-09 20:41:36,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+log_search,10000,20,AC,no_counters,3,2244.5,106640.1,108884.6,4019,6461,0,1,20261210,2026-12-09 20:41:36,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"
+log_search,10000,20,KMP,no_counters,3,45.2,417193.9,417239.1,4019,6461,5874632,1,20261210,2026-12-09 20:41:36,"Python 3.12.4 | Windows | AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD"

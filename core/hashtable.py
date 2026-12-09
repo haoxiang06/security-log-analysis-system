@@ -283,6 +283,82 @@ class LinearProbingHashTable(HashTableBase):
         # 走满一圈：没有空位。若有墓碑可以复用，否则真的放不下。
         return -1, first_tombstone, compares, probes
 
+    def _locate_no_stats(self, key):
+        """与 _locate 相同的探查逻辑，但不累加任何计数（供计时路径使用）。
+
+        返回 (found_index, insert_index)，语义同 _locate 的前两项。
+        """
+        capacity = self._capacity
+        index = self.hash_spec.bucket_index(key, capacity)
+        first_tombstone = -1
+        for _ in range(capacity):
+            state = self._state[index]
+            if state == STATE_OCCUPIED:
+                if self._keys[index] == key:
+                    return index, index
+            elif state == STATE_TOMBSTONE:
+                if first_tombstone < 0:
+                    first_tombstone = index
+            else:  # STATE_EMPTY
+                return -1, (first_tombstone if first_tombstone >= 0 else index)
+            index += 1
+            if index == capacity:
+                index = 0
+        return -1, first_tombstone
+
+    def find_no_stats(self, key):
+        """查找，但不更新任何统计字段，也不累加比较/探查计数。"""
+        found_index, _ = self._locate_no_stats(key)
+        if found_index >= 0:
+            return True, self._values[found_index]
+        return False, None
+
+    def put_no_stats(self, key, value, append=False):
+        """插入/更新，但不更新统计字段（build 计时路径使用）。"""
+        found_index, insert_index = self._locate_no_stats(key)
+        if found_index >= 0:
+            if append:
+                bucket = self._values[found_index]
+                if not isinstance(bucket, list):
+                    raise TypeError("append=True 要求该键原来的值就是 list")
+                bucket.append(value)
+            else:
+                self._values[found_index] = value
+            return False
+
+        if insert_index < 0:
+            if not self.auto_resize:
+                raise CapacityExhausted(
+                    "线性探测表容量耗尽：容量=%d，已有键=%d" % (self._capacity, self._size)
+                )
+            self._rebuild(self._grow_capacity(self._size + 1), count_metrics=False)
+            found_index, insert_index = self._locate_no_stats(key)
+            if insert_index < 0:
+                raise CapacityExhausted("线性探测表扩容后仍无空位")
+
+        if self.auto_resize:
+            tombs = self._used - self._size
+            need_grow = (self._size + 1) > self._capacity * self.max_load_factor
+            need_clean = tombs > self._capacity * self.tombstone_limit
+            if need_grow or need_clean:
+                new_capacity = self._grow_capacity(self._size + 1) if need_grow else self._capacity
+                self._rebuild(new_capacity, count_metrics=False)
+                found_index, insert_index = self._locate_no_stats(key)
+                if found_index >= 0:
+                    self._values[found_index] = value
+                    return False
+                if insert_index < 0:
+                    raise CapacityExhausted("线性探测表重建后仍无空位")
+
+        slot_was_tombstone = self._state[insert_index] == STATE_TOMBSTONE
+        self._keys[insert_index] = key
+        self._values[insert_index] = [value] if append else value
+        self._state[insert_index] = STATE_OCCUPIED
+        self._size += 1
+        if not slot_was_tombstone:
+            self._used += 1
+        return True
+
     # ---------- 写入 ----------
     def put(self, key, value, append=False):
         found_index, insert_index, compares, probes = self._locate(key)
@@ -398,7 +474,7 @@ class LinearProbingHashTable(HashTableBase):
             raise ValueError("容量至少为 1")
         self._rebuild(int(new_capacity))
 
-    def _rebuild(self, new_capacity):
+    def _rebuild(self, new_capacity, count_metrics=True):
         """扩容/清理重建：把现有 OCCUPIED 键重新散列到新数组。"""
         old_items = self.items()
         old_capacity = self._capacity
@@ -410,11 +486,12 @@ class LinearProbingHashTable(HashTableBase):
         self._used = 0
         for key, value in old_items:
             self._insert_without_metrics(key, value)
-        if int(new_capacity) == old_capacity:
-            self.metrics.cleanup_rebuilds += 1
-        else:
-            self.metrics.resizes += 1
-        self.metrics.rehash_moves += len(old_items)
+        if count_metrics:
+            if int(new_capacity) == old_capacity:
+                self.metrics.cleanup_rebuilds += 1
+            else:
+                self.metrics.resizes += 1
+            self.metrics.rehash_moves += len(old_items)
 
     def _insert_without_metrics(self, key, value):
         """重建内部使用：不修改插入统计，避免把搬运算成用户插入。"""
@@ -611,6 +688,49 @@ class ChainedHashTable(HashTableBase):
         self.metrics.failed_probes += probes
         return False, None
 
+    def find_no_stats(self, key):
+        """查找，但不更新统计字段、不累加比较计数。"""
+        node = self._buckets[self._bucket_of(key)]
+        while node is not None:
+            if node.key == key:
+                return True, node.value
+            node = node.next
+        return False, None
+
+    def put_no_stats(self, key, value, append=False):
+        """插入/更新，但不更新统计字段（build 计时路径使用）。"""
+        if not isinstance(key, str):
+            raise TypeError("散列表的键必须是 str")
+        index = self._bucket_of(key)
+        node = self._buckets[index]
+        while node is not None:
+            if node.key == key:
+                if append:
+                    if not isinstance(node.value, list):
+                        raise TypeError("append=True 要求该键原来的值就是 list")
+                    node.value.append(value)
+                else:
+                    node.value = value
+                return False
+            node = node.next
+
+        if self.auto_resize and (self._size + 1) > self._capacity * self.max_load_factor:
+            self._rebuild(self._grow_capacity(self._size + 1), count_metrics=False)
+            index = self._bucket_of(key)
+            node = self._buckets[index]
+            while node is not None:
+                if node.key == key:
+                    if append:
+                        node.value.append(value)
+                    else:
+                        node.value = value
+                    return False
+                node = node.next
+
+        self._buckets[index] = HashNode(key, [value] if append else value, self._buckets[index])
+        self._size += 1
+        return True
+
     # ---------- 删除 ----------
     def remove(self, key):
         previous, node, _, probes = self._walk(key)
@@ -656,7 +776,7 @@ class ChainedHashTable(HashTableBase):
             raise ValueError("容量至少为 1")
         self._rebuild(int(new_capacity))
 
-    def _rebuild(self, new_capacity):
+    def _rebuild(self, new_capacity, count_metrics=True):
         old_items = self.items()
         old_capacity = self._capacity
         self._capacity = int(new_capacity)
@@ -666,11 +786,12 @@ class ChainedHashTable(HashTableBase):
             index = self.hash_spec.bucket_index(key, self._capacity)
             self._buckets[index] = HashNode(key, value, self._buckets[index])
             self._size += 1
-        if int(new_capacity) == old_capacity:
-            self.metrics.cleanup_rebuilds += 1
-        else:
-            self.metrics.resizes += 1
-        self.metrics.rehash_moves += len(old_items)
+        if count_metrics:
+            if int(new_capacity) == old_capacity:
+                self.metrics.cleanup_rebuilds += 1
+            else:
+                self.metrics.resizes += 1
+            self.metrics.rehash_moves += len(old_items)
 
     # ---------- 诊断 ----------
     def used_buckets(self):
