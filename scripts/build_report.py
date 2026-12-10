@@ -300,6 +300,9 @@ def code_line_counts():
         files.append(("ui/%s" % path.name, count_lines(path)))
     files.append(("app.py", count_lines(PROJECT_ROOT / "app.py")))
     for path in sorted((PROJECT_ROOT / "scripts").glob("*.py")):
+        # 答辩材料生成脚本不属于系统实现，不计入代码规模表
+        if path.name.startswith("build_defense_"):
+            continue
         files.append(("scripts/%s" % path.name, count_lines(path)))
     for path in sorted((PROJECT_ROOT / "tests").glob("*.py")):
         files.append(("tests/%s" % path.name, count_lines(path)))
@@ -997,17 +1000,15 @@ def section_five(writer, data):
         "从原图按像素裁剪得到，保留原始分辨率，不拉伸放大、不重绘界面，使关键数字在 A4 纸面上可读。"
         "每张局部图的来源文件、裁剪像素范围和用途都记录在 results/screenshots/manifest.json。"
     )
-    writer.fig("shot_logs", "图5-1 日志管理页面（整窗）：演示数据、分页列表与选中记录", width=13.5)
-    writer.fig("shot_index", "图5-2 索引查询页面（整窗）：线性探测状态与按 IP 查询", width=13.5)
+    writer.fig("shot_logs", "图5-1 日志管理页面（整窗）：演示数据、分页列表与选中记录", width=12.8)
+    writer.fig("shot_index", "图5-2 索引查询页面（整窗）：线性探测状态与按 IP 查询", width=12.8)
     writer.fig("detail_index", "图5-3 索引状态与查询摘要（局部）：容量、装填因子、冲突/扩容次数与查询统计", width=16.5)
-    writer.page_break()
-    writer.fig("shot_search", "图5-4 关键词检索页面（整窗）：AC 自动机一次扫描多个关键词", width=13.5)
+    writer.fig("shot_search", "图5-4 关键词检索页面（整窗）：AC 自动机一次扫描多个关键词", width=12.8)
     writer.fig("shot_compare", "图5-5 三算法对比对话框（整窗）", width=11.0)
     writer.fig("detail_compare", "图5-6 三算法对比表格（局部）：匹配数、比较次数、耗时与一致性核对", width=16.5)
-    writer.page_break()
-    writer.fig("shot_stats", "图5-7 统计分析页面（整窗）：频次排名、待核查记录与事件分布", width=13.5)
+    writer.fig("shot_stats", "图5-7 统计分析页面（整窗）：频次排名、待核查记录与事件分布", width=12.8)
     writer.fig("detail_stats", "图5-8 待核查记录（局部）：触发原因、阈值与命中关键词", width=16.5)
-    writer.fig("shot_exp", "图5-9 实验对比页面（整窗）：载入完整实验汇总结果并绘图", width=13.5)
+    writer.fig("shot_exp", "图5-9 实验对比页面（整窗）：载入完整实验汇总结果并绘图", width=12.8)
     writer.body(
         "统计分析页除截图中的 IP 排名外，还可以在“统计维度”里切换为“用户标识”，"
         "按账号查看访问与异常；排名依据可切换为总记录数、访问次数、登录失败次数或异常事件数。"
@@ -1098,7 +1099,7 @@ def section_five(writer, data):
         "实测成功曲线在 α≤0.75 时与理论接近；α=0.9 时线性探测成功实测 4.45，比渐近公式 5.5 低约 19%，"
         "链地址仍接近 1+α/2。失败曲线在 α 较小时接近理论，α=0.9 时实测约 45.4 次，比理论值 49.5 "
         "低约 4 次（8%）。这些偏差来自渐近公式的假设（无限大表、完全均匀、无删除）与有限样本、"
-        "查询落点不完全均匀之间的差别；**不能把偏低归因于“聚集”**——聚集只会让探查更长，方向相反。"
+        "查询落点不完全均匀之间的差别；不能把偏低归因于“聚集”——聚集只会让探查更长，方向相反。"
         "链地址的实测点始终贴着 1+α/2 与 α，因为桶内链表长度近似二项分布，受线性探测式聚集影响小。"
         "理论线不是“拟合”出来的，公式里没有任何来自本实验的参数，因此这张图用于检验趋势，"
         "而不是要求每个点完全重合。"
@@ -1140,7 +1141,7 @@ def section_five(writer, data):
         "平均每入口约 %.1f 个键；名义容量仍按装填因子计算为 %d。两种实现的成功 ASL 都升到 19～22。"
         "这里要区分“名义装填因子”和“有效入口负载”：有效入口固定为 256 个，每个入口约 39 个键，"
         "所以链地址的成功 ASL 在四档名义 α 下几乎不变（均为 21.598）；线性探测前三档为 19.282，"
-        "α=0.90 时因回绕/聚集升到 19.740。**这组是散列函数质量的压力对照，不是负载因子实验**，"
+        "α=0.90 时因回绕/聚集升到 19.740。这组是散列函数质量的压力对照，不是负载因子实验，"
         "不能用它反推“容量没用”，也不能当作默认散列函数的表现；正常功能使用完整 64 位 FNV-1a，"
         "其初始桶入口由完整散列值决定。"
         % (collision_distinct, collision_avg, collision_capacity)
@@ -1536,7 +1537,7 @@ def section_nine(writer, last_paragraph, data):
         last_paragraph,
         "通过这次课程设计，我把散列表、字符串匹配和排序从“课本上的算法”变成了一个能操作、能测量、"
         "能解释的系统：最大规模（10 万条日志）下索引构建最慢约 %.2f 秒，装填因子从 0.25 升到 0.9 时"
-        "线性探测的失败查找从 0.36 次比较涨到 45 次，AC 自动机在 50 个关键词时比逐关键词 KMP 快约 16 倍。"
+        "线性探测的失败查找从 0.36 次比较涨到 45 次，AC 自动机在 50 个关键词时比逐关键词 KMP 快约 15 倍。"
         "这些数字不是背下来的结论，而是自己跑出来、并且能用复杂度解释的现象。" % build_max,
         size=12,
         bold=False,

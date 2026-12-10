@@ -9,14 +9,24 @@
 
 ## 0. 一句话现状
 
-项目可运行、测试全绿（阶段 C/D 后为 196 通过 / 1 跳过）、完整实验已跑完（散列表 72 组 =
+项目可运行、测试全绿（最终版 197 通过 / 1 跳过）、完整实验已跑完（散列表 72 组 =
 72 次预热 + 216 次正式 = 288 次构建；最大 10 万条日志 / 1 万个不同 IP）、报告已生成并
 做过 PDF 渲染检查；历史提交和 2026-12-09 的提交均已推送 GitHub（`origin/master = 2ceeddf`）。**硬缺口是“至少 4 个不同日期的 Git 提交”
-——目前有 2026-12-07、12-08、12-09 三天，还差一天。**
+——2026-12-07、12-08、12-09、12-10 四天已齐。**
+
+### 最终状态（2026-12-10）
+
+* 测试：**197 passed, 1 skipped**（共 198 项）。
+* 报告：24 张图、18 张表；**Word 43 页**，LibreOffice 58 页。
+  Word COM 之前报 `0x80080005`，最终用“先启动 `WINWORD.EXE /q /n`、再 `GetActiveObject` 附着”
+  的方式完成打开、统计页数、导出 PDF；43 页已逐页检查，无空白页和图片越界。
+* 版式：删除截图区两处强制分页、整窗截图宽度调为 12.8 cm；代码表不再计入答辩材料生成脚本。
+* Git：2026-12-10 完成第 4 个日期的提交，并打 `v1.0` 标签推送。
+* 仍需用户本人：向杨老师口头申请优秀；按 `docs/答辩准备/` 完成模拟答辩与五页演示。
 
 ### 阶段 C/D 更新（2026-12-09）
 
-* 测试：**196 passed, 1 skipped**（计时一致性 6 项、管道 2 项、排名导出 5 项，GUI 增加维度断言）。
+* 测试：**197 passed, 1 skipped**（新增 AC 重复 build 回归）。
 * 计时：所有耗时改为“关闭计数”的独立路径；ASL/冲突/字符比较由另一条计数路径得到，
   两条路径在每组实验中核对结果一致；`timing_mode=no_counters` 写入 CSV 与元数据。
 * 理论曲线：新增 `hash_asl_theory.png`，线性探测成功 ½(1+1/(1-α))、失败 ½(1+1/(1-α)²)−1，
@@ -25,7 +35,7 @@
 * 旧基线在 `results/_history/20261209_pre_nocount`；新结果于 2026-12-09 20:37–20:41 实际运行。
   20:51–20:56 的第二次完整复现因并发负载导致计时约为 2 倍，存于
   `results/_history/20261209_second_run`，仅证明链路可跑通，不用于报告。
-* 报告：24 张图、18 张表，LibreOffice 58 页；Word 复核仍未完成（COM `0x80080005`）。
+* 报告：24 张图、18 张表；**Word 43 页**（2026-12-10 复核），LibreOffice 58 页。
 
 ### 阶段 B 更新（2026-12-08）
 
@@ -112,7 +122,7 @@ NumPy 只是 Matplotlib 依赖，没有参与核心算法。
 | 命令 | 作用 | 预期 |
 |---|---|---|
 | `启动程序.bat` | 打开 Tkinter 界面 | 最大化窗口，顶部显示“尚未载入日志” |
-| `运行测试.bat` | `python -m pytest tests -v` | **196 passed, 1 skipped**，约 10～20 秒（阶段 C/D 后） |
+| `运行测试.bat` | `python -m pytest tests -v` | **197 passed, 1 skipped**，约 10 秒（最终版） |
 | `复现实验.bat` | 环境检查→生成数据→pytest→散列表实验→字符串实验→扩容→绘图 | 约 3 分钟，`results/runs/reproduce_full_*.log` 末尾出现“复现成功” |
 | `生成报告.bat` | `python scripts/build_report.py` | 生成 `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx` |
 
@@ -211,7 +221,7 @@ test_ac / test_sorting / test_stats / test_dataset / test_gui`。
 
 ### 3.6 文档
 
-- `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx`：24 张图（2 张结构图 + 6 张整窗截图 + 3 张局部截图 + 13 张实验图）、18 张表；LibreOffice 58 页，Word 页数待复核。
+- `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx`：24 张图（2 张结构图 + 6 张整窗截图 + 3 张局部截图 + 13 张实验图）、18 张表；Word 43 页，LibreOffice 58 页。
 - `docs/零基础学习与操作说明.md`：约 34 KB，含 6 张界面截图、名词速查表、四个函数逐行讲解、
   手算练习与答辩自测。
 - `docs/进度与交接.md`：DSH 的过程记录。
@@ -258,7 +268,7 @@ test_ac / test_sorting / test_stats / test_dataset / test_gui`。
 
 ```text
 D:\anaconda\python.exe -m pytest tests -q
-196 passed, 1 skipped（阶段 C/D 后；首轮为 161 通过）
+197 passed, 1 skipped（最终版；首轮为 161 通过）
 ```
 
 跳过项：`test_capacity_exhausted_linear_message` 只对线性探测有意义（`test_hashtable.py`）。
@@ -348,7 +358,7 @@ summary：results\runs\reproduce_full_summary.json
 cd /d "C:\Users\xuhaoxiang\Desktop\大三上\算法与数据结构\安全日志分析系统"
 git log --oneline                      :: 至少 7 个提交，HEAD 以实际输出为准
 git status                             :: 应为空
-python -m pytest tests -q              :: 196 passed, 1 skipped（阶段 C/D 后）
+python -m pytest tests -q              :: 197 passed, 1 skipped（最终版）
 python scripts\make_charts.py          :: 重新生成 12 张图
 python scripts\build_report.py         :: 重新生成报告
 ```
