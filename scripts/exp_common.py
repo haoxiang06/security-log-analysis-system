@@ -1,6 +1,8 @@
 """实验脚本的公共工具：日志输出、环境检查、结果保存。"""
 
+import io
 import json
+import os
 import platform
 import sys
 import time
@@ -13,13 +15,44 @@ if str(PROJECT_ROOT) not in sys.path:
 from core.experiments import environment_summary, write_csv  # noqa: E402
 
 
+def configure_utf8_stdio():
+    """把真实进程的标准输出切到 UTF-8，避免 Windows 默认 GBK 无法输出 µ。
+
+    只处理 io.TextIOWrapper（真实控制台/管道）。pytest 的捕获流通常不是这个类型，
+    因此不会在测试进程里改掉调用者的捕获对象。出错时静默跳过，由写日志的兜底处理。
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass
+
+
+def utf8_environment(base=None):
+    """子进程环境：强制 Python 使用 UTF-8 模式与 UTF-8 标准输出。"""
+    env = dict(os.environ if base is None else base)
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    return env
+
+
 def make_logger(prefix=""):
     """带时间戳的进度输出；每行立即 flush，批处理里能实时看到阶段。"""
 
     def log(message):
         stamp = time.strftime("%H:%M:%S")
         text = "[%s] %s%s" % (stamp, prefix, message)
-        print(text, flush=True)
+        try:
+            print(text, flush=True)
+        except UnicodeEncodeError:
+            # 极少数调用者仍把 stdout 设成 GBK 且无法 reconfigure：
+            # 直接按 UTF-8 字节写入底层 buffer，保证微秒符号不丢。
+            buffer = getattr(sys.stdout, "buffer", None)
+            if buffer is None:
+                raise
+            buffer.write((text + "\n").encode("utf-8", "replace"))
+            buffer.flush()
 
     return log
 

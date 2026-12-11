@@ -104,8 +104,7 @@ _TEST_SUMMARY = None
 def current_test_summary():
     """现场运行 pytest 取真实通过/跳过/失败数，报告中不再硬编码测试数量。
 
-    生成报告时多花约 8 秒，换来报告数字与当前代码一致；测试未通过时报告
-   如实写“未全部通过”，不宣称全绿。
+    测试失败或无法读取汇总时停止生成，避免把部分通过数写成完整结果。
     """
     global _TEST_SUMMARY
     if _TEST_SUMMARY is not None:
@@ -113,6 +112,8 @@ def current_test_summary():
 
     import re
     import subprocess
+
+    from exp_common import utf8_environment
 
     try:
         process = subprocess.run(
@@ -123,24 +124,24 @@ def current_test_summary():
             encoding="utf-8",
             errors="replace",
             timeout=600,
+            env=utf8_environment(),
         )
         output = (process.stdout or "") + "\n" + (process.stderr or "")
         returncode = process.returncode
     except (OSError, subprocess.SubprocessError) as error:  # pragma: no cover - 环境相关
-        _TEST_SUMMARY = {
-            "passed": 0,
-            "skipped": 0,
-            "failed": 0,
-            "returncode": -1,
-            "summary": "无法运行 pytest：%s" % error,
-        }
-        return _TEST_SUMMARY
+        raise RuntimeError("无法运行 pytest，停止生成报告") from error
+
+    if returncode != 0:
+        raise RuntimeError("pytest 未通过，停止生成报告：\n" + output[-2400:])
 
     summary = ""
     for line in reversed(output.splitlines()):
         if "passed" in line or "failed" in line or "error" in line:
             summary = line.strip()
             break
+
+    if re.search(r"\d+ passed", summary) is None:
+        raise RuntimeError("无法读取 pytest 汇总，停止生成报告：\n" + output[-2400:])
 
     def _number(pattern, default=0):
         match = re.search(pattern, summary)
@@ -345,8 +346,11 @@ class Writer:
 
     def code(self, text, caption=None):
         if caption:
-            insert_caption(self.anchor, self.document, caption, size=9)
-        insert_code_block(self.anchor, self.document, text)
+            heading = insert_caption(self.anchor, self.document, caption, size=9)
+            heading.paragraph_format.keep_with_next = True
+        paragraph = insert_code_block(self.anchor, self.document, text)
+        # Short examples remain intact; long source listings may flow across pages.
+        paragraph.paragraph_format.keep_together = len(text.rstrip().splitlines()) <= 18
 
     def fig(self, key, caption, width=15.0):
         path = FIG[key]
@@ -488,7 +492,7 @@ def section_one(writer):
         "验证系统功能与算法实现的正确性。"
     )
     writer.body(
-        "本报告按“优秀”档完成上述全部基本要求、提高要求与实验分析。"
+        "本项目实现了上述基本要求、提高要求，并完成相应实验分析。"
     )
 
 
@@ -653,6 +657,7 @@ def section_three(writer):
         "        if node.key == key: node.value = value; return UPDATED\n"
         "        compares += 1\n"
         "    if (size + 1) / capacity > 0.75: rehash(next_prime(2 * capacity))\n"
+        "    i = bucket(key)  # recompute after a possible rehash\n"
         "    chain[i].prepend(Node(key, value, chain[i]))\n"
         "    size += 1",
         "伪代码3-3 链地址法的插入",
@@ -727,7 +732,7 @@ def section_three(writer):
         ("算法/操作", "平均情况", "最坏情况", "额外空间"),
         [
             ("FNV-1a 计算", "O(|key| 字节)", "O(|key| 字节)", "O(1)"),
-            ("线性探测查找", "O(1/(1-α)) 量级", "O(n)", "O(容量)"),
+            ("线性探测查找", "成功 O(1/(1-α))\n失败 O(1/(1-α)²)", "O(n)", "O(容量)"),
             ("线性探测插入", "O(1) 摊还", "O(n)", "O(容量)"),
             ("线性探测删除", "O(1)（留墓碑）", "O(n)", "O(1)"),
             ("链地址查找", "O(1+α)", "O(n)", "O(n) 结点"),
@@ -743,7 +748,8 @@ def section_three(writer):
         widths=[4.2, 4.6, 3.4, 3.3],
     )
     writer.body(
-        "表中线性探测的期望开销用装填因子 α 表示。需要注意两点：第一，散列表的平均复杂度依赖散列函数分布，"
+        "表中线性探测的期望开销按均匀散列、无删除的经典近似表示；装填因子 α 固定且与 1 保持距离时，"
+        "成功和失败查找的期望开销才均为 O(1)。需要注意两点：第一，散列表的平均复杂度依赖散列函数分布，"
         "最坏情况会退化为线性；第二，AC 的“每字符 O(1)”以转移表已生成、字母表查表为常数为前提，"
         "若退回链式转移，单步开销与链长和散列冲突有关，不能无条件宣称恒定时间。AC 构建期的 `_goto`"
         "可能沿 fail 链上溯，上表按链上溯计；生成转移表另加 O(状态×字母表)，两者不能混成一个 O(1)。"
@@ -908,7 +914,7 @@ def section_five(writer, data):
         "本次实际数据按 CSV 统计如下：散列表矩阵 %d 组，预热 %d 次、正式 %d 次，合计 %d 次构建；"
         "BF/KMP 部分 %d 个输入条件 × %d 种算法 = %d 个算法条件，预热 %d 行、正式 %d 行"
         "（原始 CSV 共 %d 行）；AC 对比 %d 组（预热 %d 行、正式 %d 行），"
-        "真实日志端到端 %d 组（预热 %d 行、正式 %d 行）。"
+        "模拟日志端到端 %d 组（预热 %d 行、正式 %d 行）。"
         "这些数字由 results/ 下原始 CSV 的 repeat 列计算得出，不手写在报告里。"
         % (
             len(hash_rows), hash_counts["warmup"], hash_counts["formal"], hash_counts["total"],
@@ -1299,9 +1305,9 @@ def section_five(writer, data):
             ac_speedup, ac50["ac_build_us"],
         )
     )
-    writer.h3("4.3 真实日志端到端检索")
+    writer.h3("4.3 模拟日志端到端检索")
     writer.body(
-        "最后用生成的 1 万条日志、20 个真实格式的关键词做一次端到端检索，两种方法都在每条日志的"
+        "最后用生成的 1 万条日志、20 个关键词做一次端到端检索，两种方法都在每条日志的"
         "事件内容上匹配。两种方法命中的日志数（4019 条）与匹配总数（6461 处）完全一致。"
     )
     rows = []
@@ -1319,15 +1325,15 @@ def section_five(writer, data):
     writer.table(
         ("方法", "日志数", "关键词数", "预处理/ms", "检索/ms", "命中日志"),
         rows,
-        "表5-11 真实日志端到端检索（1 万条日志，20 个关键词）",
+        "表5-11 模拟日志端到端检索（1 万条日志，20 个关键词）",
         widths=[2.4, 2.4, 2.6, 3.0, 3.0, 2.8],
     )
-    writer.fig("log_search", "图5-21 真实日志端到端检索耗时", width=12.0)
+    writer.fig("log_search", "图5-21 模拟日志端到端检索耗时", width=12.0)
     writer.body(
         "端到端场景中 AC 的检索耗时为 %.1f ms，逐关键词 KMP 为 %.1f ms，约 %.1f 倍差距；"
-        "AC 的预处理 %.1f ms 相比检索耗时可以忽略，而 KMP 的预处理只有 %.2f ms。"
-        "这条结果把实验从“字符数组”拉回到真实日志：一条日志平均 40～60 个字符，"
-        "20 个关键词时 AC 的优势已经很明显，日志量越大差距越稳定。"
+        "两者的预处理耗时分别为 %.1f ms 和 %.2f ms，需要与检索耗时分别记录。"
+        "这组实验在模拟日志内容上执行检索，"
+        "在本组 20 个关键词的条件下，AC 的检索阶段耗时较低。"
         % (
             log_ac["match_us"] / 1000.0, log_kmp["match_us"] / 1000.0, log_speedup,
             log_ac["build_us"] / 1000.0, log_kmp["build_us"] / 1000.0,
@@ -1337,11 +1343,11 @@ def section_five(writer, data):
     writer.h2("5. 实验结论")
     writer.body(
         "（1）散列表：链地址在成功查找上与线性探测接近，但失败查找明显更快；线性探测在装填因子超过 0.75 后"
-        "性能下降很快，因此日常模式必须在 0.75 处扩容，并用墓碑清理避免“假满”。"
+        "失败查找开销明显增加。本系统选用 0.75 作为默认扩容阈值，并在墓碑积累后清理重建。"
     )
     writer.body(
         "（2）散列函数：受控碰撞实验说明，当散列函数只能区分很少的桶时，容量和装填因子都无法挽救性能；"
-        "散列函数的质量是散列表性能的第一决定因素。"
+        "这一结果说明，散列分布和装填因子都需要考虑。"
     )
     writer.body(
         "（3）字符串匹配：BF 在低重复文本上与 KMP 接近，在重复前缀、长关键词的文本上差距明显；"
@@ -1349,8 +1355,8 @@ def section_five(writer, data):
     )
     writer.body(
         "（4）工程权衡：装填因子 0.50 时，10 万条日志建索引最慢约 %.2f 秒；全矩阵最慢约 %.2f 秒。"
-        "单次查询几微秒，说明这套手写实现在课程规模下完全可用；真正的瓶颈是关键词数量和文本重复程度，"
-        "而不是日志条数。"
+        "单次索引查询为微秒量级。字符串匹配的耗时还受文本长度、关键词数量和重复程度影响，"
+        "不能只根据日志条数判断整体开销。"
         % (build_max, max(float(row["build_seconds"]) for row in hash_rows if int(row["n_logs"]) == 100000))
     )
 
@@ -1359,7 +1365,7 @@ def section_five(writer, data):
 
 def section_six(writer, data):
     ac50 = one(data["ac"], pattern_count=50)
-    writer.body("本节只记录开发过程中真实出现、并有测试或运行记录支撑的问题。")
+    writer.body("以下列出开发中遇到的主要问题及处理方法。")
     writer.h2("问题1：线性探测删除后出现“假满”，插入越来越慢")
     writer.body(
         "现象：删除大量键后，有效键并不多，但插入时的探查长度越来越大，甚至接近整圈。"
@@ -1422,82 +1428,50 @@ def section_six(writer, data):
 
 def section_seven(writer):
     writer.body(
-        "本项目的代码、测试、实验脚本、图表与报告初稿由 DeepSeek Harness（DSH）在用户明确的课程要求下生成，"
-        "用户负责确定选题、技术栈（Python + Tkinter）、完成档位（优秀）与验收标准，并在过程中提出"
-        "“推送到 GitHub”“增加零基础教学文档”等要求。下面按模板给出的五个维度如实记录。"
+        "本项目使用 DeepSeek Harness（DSH）和 Codex 辅助开发。DSH 生成了核心算法、界面、测试、"
+        "实验脚本及报告初稿，Codex 参与复核、错误修正和材料整理。本人确定选题、Python + Tkinter "
+        "技术路线及验收要求。以下记录工具的使用范围、验证方式和局限。"
     )
     writer.h2("1. 应用场景界定")
     writer.body(
-        "代码生成：DSH 生成了全部核心数据结构与算法（FNV-1a、两种散列表、双索引、BF、KMP、AC 自动机、"
-        "归并排序）、日志模型与生成器、五页界面、实验脚本、绘图与报告生成脚本。"
+        "辅助工作包括：编写 FNV-1a、线性探测、链地址、BF、KMP、AC 和归并排序的项目实现；"
+        "编写日志管理与图形界面；生成独立测试、实验数据生成器及报告脚本。"
+        "算法代码使用数组、列表和结点逐步实现，未调用现成的散列表、字符串搜索或排序库替代。"
     )
     writer.body(
-        "代码调试：DSH 自己运行冒烟脚本与 pytest，发现并修复了 append 模式类型错误、AC 性能倒挂、"
-        "墓碑计数被重置、扩容次数与清理重建混在一起等问题；用户没有手工粘贴报错信息，"
-        "但提出了“不确定要多问”“需要小白文档”等过程性要求。"
-    )
-    writer.body(
-        "概念理解与文档：报告与《零基础学习与操作说明》由 DSH 起草，用户需要在此基础上自行理解与答辩。"
-    )
-    writer.body(
-        "数据生成：所有实验数据由固定种子的生成器产生，不是手工编造；报告中的数值全部由脚本从 CSV 读取后写入。"
+        "AI 还参与了运行错误排查与结果核对，例如墓碑清理、AC 匹配性能、Tk 线程更新和 Windows "
+        "输出编码问题。实验样本由固定种子的程序生成，图表和表格读取保存的 CSV 结果。"
     )
     writer.h2("2. 交互与提示词策略")
     writer.body(
-        "用户提供了完整的交接文档、老师任务书（旧版 DOC）与报告模板，并明确“按第 5 题、优秀档、"
-        "Python + Tkinter、不要只给计划”。这让 AI 不需要反复猜测需求。"
-    )
-    writer.body(
-        "执行上采用分阶段策略：先读材料与环境核对，再实现核心算法并跑独立测试；接着做界面与真实实验；"
-        "最后写报告与学习文档。每次阶段结束都保留可运行状态，失败记录不删除。"
-    )
-    writer.body(
-        "对可复现性提出了硬性约束（固定种子、原始 CSV、中位数、真实截图），AI 的输出必须接受测试与"
-        "渲染检查，而不是只看“代码看起来对”。"
+        "以任务书和报告模板为依据，将工作拆为核心算法、界面功能、实验分析和文档四部分。"
+        "每阶段明确输入输出、边界情况和检查方法，例如删除后索引仍需一致、匹配须保留重叠位置、"
+        "计时与操作计数分开进行。发现问题后结合报错、测试结果和相关代码继续修正。"
     )
     writer.h2("3. 验证与人工修正")
     tests = current_test_summary()
     writer.body(
-        "正确性验证：当前共有 %d 项 pytest 测试（%d 通过、%d 跳过，测试数由生成脚本现场运行得到），"
-        "覆盖空表、重复键、墓碑、回绕、容量耗尽、中文键、重叠匹配、AC 与 KMP 对照、并列排名、CSV 往返等；"
-        "测试使用独立的参照实现（如手写扫描、Python 内置排序仅用于测试对照），不是两份相同实现互相比对。"
+        "当前自动测试共 %d 项，%d 项通过、%d 项跳过。测试覆盖空表、重复键、墓碑、回绕、容量耗尽、"
+        "中文键、重叠匹配、索引同步、并列排名和 CSV 读写。正确性参照包括朴素扫描、明确预期值和"
+        "结构不变量；测试中的内置排序仅用于核对结果。"
         % (tests["passed"] + tests["skipped"], tests["passed"], tests["skipped"])
     )
     writer.body(
-        "实验验证：BF/KMP/AC 在实验中逐项核对结果一致后才比较性能；扩容演示逐步核对查询与删除；"
-        "报告中的表格与图由脚本从 CSV 生成，避免手抄出错。"
-    )
-    writer.body(
-        "人工修正：用户目前尚未逐行修改核心代码；AI 在自测中修复了上节列出的问题。"
-        "报告没有把 AI 的工作写成用户独立完成。"
+        "性能实验先核对匹配结果，再比较耗时；扩容后重新检查查找与删除。报告由已保存的实验数据生成，"
+        "并检查图表、截图、分页和代码排版。错误修正主要由 AI 工具执行，本人尚未逐行修改核心算法，"
+        "因此这些修改不列为本人独立编写的成果。"
     )
     writer.h2("4. 局限性分析")
     writer.body(
-        "边界情况：AI 初版在“首次追加”“墓碑堆积”“高分屏布局”等边界上出过问题，"
-        "都是通过实际运行与测试发现的，说明只读代码不足以发现全部问题。"
-    )
-    writer.body(
-        "特定算法短板：AI 对 AC 自动机的第一版实现只考虑了正确性，没有考虑 Python 层的常数开销，"
-        "导致性能与理论相反；需要人工指出“结果不合理”后才改为转移表。"
-    )
-    writer.body(
-        "代码风格：生成代码注释较密、命名偏长，对初学者友好，但与课程示例的简短风格不同；"
-        "部分辅助函数（如界面布局）重复度较高。"
-    )
-    writer.body(
-        "学术诚信：报告与学习文档中的解释需要学生自己理解并能复述，答辩时可能被追问实现细节；"
-        "不能把“AI 生成了代码”当作“自己掌握了算法”。"
+        "生成的代码仍可能遗漏边界条件或忽略实现开销。例如 AC 初版结果正确，但在短文本上比逐关键词 "
+        "KMP 慢；加入转移表后，匹配阶段才减少了重复查找。文字解释也可能混淆比较次数与探查次数，"
+        "需要结合实现和实验定义核对。自动测试通过只能说明已覆盖的用例通过，不能替代对全部输入的证明。"
     )
     writer.h2("5. 学习与反思")
     writer.body(
-        "使用 AI 确实显著加快了“从零到可运行系统”的速度，尤其是界面、实验矩阵和报告排版这些重复劳动；"
-        "但算法为什么这样设计、复杂度如何对应实验现象，仍需要自己读懂。"
-        "本项目配套的《零基础学习与操作说明》按“概念—手算—代码—实验—自测”的顺序组织，"
-        "目的就是让没有 Java 基础的同学也能把这条链路走通。"
-    )
-    writer.body(
-        "局限在于：AI 生成的内容必须经过运行、测试和渲染检查；一旦实验数据与理论不符，"
-        "首先要怀疑实现而不是修改结论。这一点在 AC 性能问题和墓碑清理问题上都得到了验证。"
+        "AI 可以辅助完成界面、测试和文档等工作，算法的理解仍需通过读代码、手算和实验比较建立。"
+        "本项目需要重点理解墓碑为何不能中断查找、KMP 如何复用前后缀、AC 如何传播输出，"
+        "以及装填因子和计时口径怎样影响结果。对这些问题的掌握程度应以实际讲解和操作为准。"
     )
 
 
@@ -1535,10 +1509,10 @@ def section_nine(writer, last_paragraph, data):
     # 用模板最后一段作为锚点：先把它改成总结的最后一段，再在它前面插入其余内容
     replace_paragraph_text(
         last_paragraph,
-        "通过这次课程设计，我把散列表、字符串匹配和排序从“课本上的算法”变成了一个能操作、能测量、"
+        "本系统将散列表、字符串匹配和排序用于日志查询与分析，提供了可操作、可测量、"
         "能解释的系统：最大规模（10 万条日志）下索引构建最慢约 %.2f 秒，装填因子从 0.25 升到 0.9 时"
         "线性探测的失败查找从 0.36 次比较涨到 45 次，AC 自动机在 50 个关键词时比逐关键词 KMP 快约 15 倍。"
-        "这些数字不是背下来的结论，而是自己跑出来、并且能用复杂度解释的现象。" % build_max,
+        "这些结果与线性探测的聚集现象、KMP 的前缀复用和 AC 的多模式共享过程相对应。" % build_max,
         size=12,
         bold=False,
     )
@@ -1559,7 +1533,7 @@ def section_nine(writer, last_paragraph, data):
         "均匀/热点/受控碰撞三种场景、两种散列表、四个装填因子的完整矩阵：%d 组，"
         "每组 1 次预热 + 3 次正式运行，共 %d 次预热、%d 次正式运行（%d 次构建）；"
         "字符串实验包含 %d 个输入条件 × %d 种算法 = %d 个算法条件（%d 行正式数据），"
-        "以及多关键词和真实日志端到端检索。所有原始数据、图表与截图都保存在 results 目录，"
+        "以及多关键词和模拟日志端到端检索。所有原始数据、图表与截图都保存在 results 目录，"
         "可以用一条命令重新生成。"
         % (scale["max_logs"], scale["max_distinct"], len(hash_rows),
            hash_counts["warmup"], hash_counts["formal"], hash_counts["total"],
@@ -1572,7 +1546,7 @@ def section_nine(writer, last_paragraph, data):
         "不能代表真实网络流量的分布。这些限制在报告中都已写明。"
     )
     writer.body(
-        "从学习角度看，这次设计最大的收获不是“写出了多少行代码”，而是理解了几个平时容易忽略的点："
+        "实验中需要结合实现理解以下几点："
         "散列表的性能由散列函数和装填因子共同决定，删除操作会改变表的“形状”；"
         "KMP 的优势有适用条件，BF 在低重复文本上并不慢；AC 自动机的预处理成本必须计入总账；"
         "实验口径（比较次数、探查次数、计时边界）会直接影响结论。"
@@ -1659,6 +1633,10 @@ def build_report(template_path, output_path):
     props = document.core_properties
     props.author = "许浩翔"
     props.last_modified_by = "许浩翔"
+    props.title = TITLE
+    props.subject = "算法与数据结构设计报告"
+    props.comments = ""
+    props.keywords = ""
     props.modified = datetime.now(timezone.utc)
     props.revision = int(props.revision or 0) + 1
     document.save(str(output_path))
@@ -1711,4 +1689,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from exp_common import configure_utf8_stdio
+    configure_utf8_stdio()
     raise SystemExit(main())

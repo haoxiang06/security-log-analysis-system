@@ -273,12 +273,14 @@ class LinearProbingHashTable(HashTableBase):
                 if self._keys[index] == key:
                     return index, index, compares, probes
             elif state == STATE_TOMBSTONE:
+                # 先记下可复用的位置；后面可能还有同名键，不能在墓碑处停下。
                 if first_tombstone < 0:
                     first_tombstone = index
             else:  # STATE_EMPTY
                 return -1, (first_tombstone if first_tombstone >= 0 else index), compares, probes
             index += 1
             if index == capacity:
+                # 到数组末尾后从头继续，外层循环保证最多查一圈。
                 index = 0
         # 走满一圈：没有空位。若有墓碑可以复用，否则真的放不下。
         return -1, first_tombstone, compares, probes

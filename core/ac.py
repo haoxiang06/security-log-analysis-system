@@ -108,10 +108,10 @@ class ACAutomaton:
 
     def build(self):
         """构建失配指针、输出传播，并按需生成转移表。"""
-        # 重复 build（例如 build 后再 add_pattern 再 build）时，先把 outputs
-        # 恢复成“本结点自己的模式”，再做传播，避免把 fail 输出重复加一遍。
+        # 每次从本结点的输出重新传播，避免重复 build 时累加同一个命中。
         for node in self.nodes:
             node.outputs = list(node.own_outputs)
+        # 按层处理，较短后缀的 fail 和输出会先准备好。
         queue = [0]
         head = 0
         self.nodes[0].fail = 0
@@ -126,6 +126,7 @@ class ACAutomaton:
                     self.nodes[child].fail = self._goto(node.fail, char)
                 fail_outputs = self.nodes[self.nodes[child].fail].outputs
                 if fail_outputs:
+                    # 例如 she 的 fail 指向 he，匹配 she 时也要报告 he。
                     self.nodes[child].outputs = self.nodes[child].outputs + fail_outputs
                 queue.append(child)
         self._built = True
@@ -167,6 +168,7 @@ class ACAutomaton:
                 elif state == 0:
                     row[column] = 0
                 else:
+                    # 当前状态没有这条边，就沿用 fail 状态已算好的转移。
                     row[column] = table[node.fail][column]
             for _char, child in node.children.items():
                 queue.append(child)

@@ -70,7 +70,7 @@ def build_prefix_table(pattern, count_compares=True):
             table[index] = length
             index += 1
         elif length > 0:
-            # 回退到更短的前缀继续尝试；这一步不回退文本指针
+            # 换一个更短的相等前后缀，再与当前字符比较，index 不动。
             length = table[length - 1]
         else:
             table[index] = 0
@@ -105,8 +105,10 @@ def kmp_search(text, pattern, prefix_table=None, count_compares=True):
             matched += 1
             if matched == m:
                 positions.append(index - m)
+                # 保留末尾能复用的前缀，继续找重叠匹配，如 aaaa 中的 aa。
                 matched = prefix_table[matched - 1]
         elif matched > 0:
+            # 已匹配的后缀可以作为新前缀，文本下标 index 不必后退。
             matched = prefix_table[matched - 1]
         else:
             index += 1

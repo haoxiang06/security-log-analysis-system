@@ -43,7 +43,9 @@ def merge_sort(items, compare):
                 right += 1
                 write += 1
             start += 2 * width
+        # 本轮结果作为下一轮输入，两块数组交换使用。
         source, buffer = buffer, source
+        # 有序段长度依次变为 2、4、8……，直到覆盖整个数组。
         width *= 2
     return source
 

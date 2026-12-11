@@ -3,7 +3,7 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from core.config import DEMO_DATA_DIR, event_display_name
+from core.config import DEMO_DATA_DIR, DEMO_OUTPUT_DIR, event_display_name
 from core.dataset import generate_logs
 from core.logmodel import load_logs_csv, save_logs_csv
 from core.logstore import LogStore
@@ -195,6 +195,7 @@ class LogsPage(ttk.Frame):
             defaultextension=".csv",
             filetypes=[("CSV 文件", "*.csv")],
             initialfile="logs_export.csv",
+            initialdir=str(DEMO_OUTPUT_DIR),
         )
         if not path:
             return

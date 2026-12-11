@@ -36,3 +36,10 @@ results/gui_runs/
 results/tmp/
 # 临时分析脚本目录
 tmp/
+
+# 现场演示的本地导出（不纳入版本库）
+demo_output/
+
+# Local submission copies and archives
+/提交材料/
+results/runs/reproduce_quick_summary.json

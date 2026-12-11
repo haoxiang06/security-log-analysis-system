@@ -429,7 +429,7 @@ def chart_ac(ac_rows, log_rows):
         axis.set_ylabel("耗时（毫秒）")
         axis.legend()
         save_figure(
-            fig, "log_search.png", "真实日志端到端检索",
+            fig, "log_search.png", "模拟日志端到端检索",
             "对生成的日志消息逐条检索，两种方法命中日志条数与匹配总数一致。",
             STRING_RESULT_DIR / "log_search_summary.csv",
         )
@@ -500,4 +500,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from exp_common import configure_utf8_stdio
+    configure_utf8_stdio()
     raise SystemExit(main())

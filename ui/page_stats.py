@@ -4,7 +4,7 @@ import time
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from core.config import event_display_name
+from core.config import DEMO_OUTPUT_DIR, event_display_name
 from core.hashtable import ChainedHashTable
 from core.stats import (
     Thresholds,
@@ -275,6 +275,7 @@ class StatsPage(ttk.Frame):
             defaultextension=".csv",
             filetypes=[("CSV 文件", "*.csv")],
             initialfile="screening_result.csv",
+            initialdir=str(DEMO_OUTPUT_DIR),
         )
         if not path:
             return
@@ -304,6 +305,7 @@ class StatsPage(ttk.Frame):
             defaultextension=".csv",
             filetypes=[("CSV 文件", "*.csv")],
             initialfile="ranking_%s.csv" % self._dimension,
+            initialdir=str(DEMO_OUTPUT_DIR),
         )
         if not path:
             return

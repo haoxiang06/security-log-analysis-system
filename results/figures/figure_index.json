@@ -67,7 +67,7 @@
   },
   {
     "file": "log_search.png",
-    "title": "真实日志端到端检索",
+    "title": "模拟日志端到端检索",
     "caption": "对生成的日志消息逐条检索，两种方法命中日志条数与匹配总数一致。",
     "source_csv": "C:\\Users\\xuhaoxiang\\Desktop\\大三上\\算法与数据结构\\安全日志分析系统\\results\\string\\log_search_summary.csv"
   },

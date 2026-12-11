@@ -11,6 +11,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 DEMO_DATA_DIR = DATA_DIR / "demo"
 GENERATED_DATA_DIR = DATA_DIR / "generated"
+DEMO_OUTPUT_DIR = PROJECT_ROOT / "demo_output"
 
 RESULTS_DIR = PROJECT_ROOT / "results"
 HASH_RESULT_DIR = RESULTS_DIR / "hash"
@@ -73,6 +74,7 @@ def ensure_directories():
         DATA_DIR,
         DEMO_DATA_DIR,
         GENERATED_DATA_DIR,
+        DEMO_OUTPUT_DIR,
         RESULTS_DIR,
         HASH_RESULT_DIR,
         STRING_RESULT_DIR,

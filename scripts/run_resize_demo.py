@@ -3,6 +3,7 @@
 用法：python scripts/run_resize_demo.py
 """
 
+import argparse
 import sys
 import time
 from pathlib import Path
@@ -17,14 +18,18 @@ from core.experiments import RESIZE_FIELDS, run_resize_demo, write_csv  # noqa: 
 from exp_common import check_environment, make_logger, write_json  # noqa: E402
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="动态扩容与重新散列演示")
+    parser.add_argument("--out", default="", help="输出目录（默认 results/hash）")
+    args = parser.parse_args(argv)
+
     log = make_logger("扩容 ")
     problems = check_environment(log)
     if problems:
         return 2
     started = time.perf_counter()
     result, verification = run_resize_demo(progress=log)
-    out_dir = HASH_RESULT_DIR
+    out_dir = Path(args.out) if args.out else HASH_RESULT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
     rows_written = write_csv(out_dir / "resize_demo.csv", result.rows, RESIZE_FIELDS)
     write_json(
@@ -53,4 +58,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from exp_common import configure_utf8_stdio
+    configure_utf8_stdio()
     raise SystemExit(main())

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""从 03_高频题库_120问.md 生成离线答题器（单文件 HTML）。
+"""从 03_高频题库_130问.md 生成离线答题器（单文件 HTML）。
 
 用法：
     python scripts/build_defense_quiz.py
@@ -52,6 +52,8 @@ def parse_bank(markdown_text):
 
     for raw in lines:
         line = raw.rstrip()
+        if re.fullmatch(r'<a id="q\d{3}"></a>', line.strip()):
+            continue
         if line.startswith("## "):
             flush()
             heading = line[3:].strip()
@@ -590,4 +592,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from exp_common import configure_utf8_stdio
+    configure_utf8_stdio()
     raise SystemExit(main())

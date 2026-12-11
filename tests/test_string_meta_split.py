@@ -2,6 +2,7 @@
 """字符串三个子实验的元数据必须分文件保存并写入汇总清单，不能互相覆盖。"""
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -36,11 +37,17 @@ def test_save_result_custom_meta_name_does_not_overwrite(tmp_path):
 @pytest.fixture(scope="module")
 def quick_string_dir(tmp_path_factory):
     out = tmp_path_factory.mktemp("string_quick")
+    # 模拟默认 Windows 控制台/管道：不继承外部 UTF-8 变量，强制子进程 stdout 为 GBK。
+    # 脚本入口应自行把标准输出切到 UTF-8，父进程再按 UTF-8 解码。
+    env = os.environ.copy()
+    for name in ("PYTHONUTF8", "PYTHONIOENCODING"):
+        env.pop(name, None)
+    env["PYTHONIOENCODING"] = "gbk"
     proc = subprocess.run(
         [PYTHON, "-u", str(PROJECT_ROOT / "scripts" / "run_string_experiments.py"),
          "--quick", "--out", str(out)],
         cwd=str(PROJECT_ROOT), capture_output=True, text=True, timeout=300,
-        encoding="utf-8", errors="replace",
+        encoding="utf-8", errors="replace", env=env,
     )
     assert proc.returncode == 0, proc.stdout[-3000:] + proc.stderr[-1000:]
     return Path(out)

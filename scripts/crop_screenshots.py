@@ -139,4 +139,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from exp_common import configure_utf8_stdio
+    configure_utf8_stdio()
     raise SystemExit(main())

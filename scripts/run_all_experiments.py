@@ -20,7 +20,7 @@ if str(PROJECT_ROOT) not in sys.path:
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from core.config import RESULTS_DIR, RUNLOG_DIR, ensure_directories  # noqa: E402
-from exp_common import check_environment, make_logger, write_json  # noqa: E402
+from exp_common import check_environment, make_logger, utf8_environment, write_json  # noqa: E402
 
 PYTHON = sys.executable
 
@@ -45,6 +45,7 @@ def run_command(label, args, log, log_handle, timeout=None):
         encoding="utf-8",
         errors="replace",
         bufsize=1,
+        env=utf8_environment(),
     )
     assert process.stdout is not None
     for line in process.stdout:
@@ -144,9 +145,12 @@ def main(argv=None):
             steps.append("字符串匹配实验")
 
             log("第 6 步：动态扩容演示")
+            resize_args = ["scripts/run_resize_demo.py"]
+            if args.quick:
+                resize_args += ["--out", str(RESULTS_DIR / "quick" / "hash")]
             run_command(
                 "动态扩容演示",
-                ["scripts/run_resize_demo.py"],
+                resize_args,
                 log,
                 log_handle,
             )
@@ -242,4 +246,6 @@ def collect_missing(mode):
 
 
 if __name__ == "__main__":
+    from exp_common import configure_utf8_stdio
+    configure_utf8_stdio()
     raise SystemExit(main())
