@@ -108,7 +108,7 @@ def insert_body(anchor, document, text, **kwargs):
 def insert_heading(anchor, document, text, level=2):
     """二/三级标题：不加首行缩进，加粗，段前距。"""
     size = 12 if level >= 2 else 13
-    return insert_paragraph(
+    paragraph = insert_paragraph(
         anchor,
         document,
         text,
@@ -119,6 +119,9 @@ def insert_heading(anchor, document, text, level=2):
         space_before=6,
         space_after=3,
     )
+    paragraph.paragraph_format.keep_with_next = True
+    paragraph.paragraph_format.keep_together = True
+    return paragraph
 
 
 def insert_caption(anchor, document, text, size=10.5):

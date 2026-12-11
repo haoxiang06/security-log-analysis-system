@@ -1481,7 +1481,7 @@ def section_eight(writer):
         writer.body("（无法读取 Git 日志，请确认项目目录保留了 .git。）")
         return
     writer.body(
-        "项目使用本地 Git 仓库管理，并推送到 GitHub 私有仓库。下表为报告生成时的提交记录，"
+        "项目使用本地 Git 仓库管理，远程仓库设为 GitHub 私有仓库。下表为报告生成时的提交记录，"
         "每次提交都对应可运行的代码或可复现的结果，没有空提交。"
     )
     rows = []

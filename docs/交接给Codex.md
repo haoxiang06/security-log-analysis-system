@@ -9,12 +9,11 @@
 
 ## 0. 一句话现状
 
-项目可运行、测试全绿（最终版 197 通过 / 1 跳过）、完整实验已跑完（散列表 72 组 =
+项目可运行、测试全绿（2026-12-12 默认编码复测 200 通过 / 1 跳过）、完整实验已跑完（散列表 72 组 =
 72 次预热 + 216 次正式 = 288 次构建；最大 10 万条日志 / 1 万个不同 IP）、报告已生成并
-做过 PDF 渲染检查；历史提交和 2026-12-09 的提交均已推送 GitHub（`origin/master = 2ceeddf`）。**硬缺口是“至少 4 个不同日期的 Git 提交”
-——2026-12-07、12-08、12-09、12-10 四天已齐。**
+做过 PDF 渲染检查；12-10 留有推送记录；12-12 远程连接失败，目前只核实本地历史与缓存远程引用，未宣称在线同步成功。**“至少 4 个不同日期的 Git 提交”要求已满足，目前有 2026-12-07、12-08、12-09、12-10、12-12 五个日期；12-12 实质修改提交为 eb5fbc1。**
 
-### 最终状态（2026-12-10）
+### 12-10 交付状态（历史记录）
 
 * 测试：**197 passed, 1 skipped**（共 198 项）。
 * 报告：24 张图、18 张表；**Word 43 页**，LibreOffice 58 页。
@@ -122,7 +121,7 @@ NumPy 只是 Matplotlib 依赖，没有参与核心算法。
 | 命令 | 作用 | 预期 |
 |---|---|---|
 | `启动程序.bat` | 打开 Tkinter 界面 | 最大化窗口，顶部显示“尚未载入日志” |
-| `运行测试.bat` | `python -m pytest tests -v` | **197 passed, 1 skipped**，约 10 秒（最终版） |
+| `运行测试.bat` | `python -m pytest tests -v` | **200 passed, 1 skipped**，约 13 秒（2026-12-12） |
 | `复现实验.bat` | 环境检查→生成数据→pytest→散列表实验→字符串实验→扩容→绘图 | 约 3 分钟，`results/runs/reproduce_full_*.log` 末尾出现“复现成功” |
 | `生成报告.bat` | `python scripts/build_report.py` | 生成 `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx` |
 
@@ -268,7 +267,7 @@ test_ac / test_sorting / test_stats / test_dataset / test_gui`。
 
 ```text
 D:\anaconda\python.exe -m pytest tests -q
-197 passed, 1 skipped（最终版；首轮为 161 通过）
+200 passed, 1 skipped（2026-12-12；首轮为 161 通过）
 ```
 
 跳过项：`test_capacity_exhausted_linear_message` 只对线性探测有意义（`test_hashtable.py`）。
@@ -358,7 +357,7 @@ summary：results\runs\reproduce_full_summary.json
 cd /d "C:\Users\xuhaoxiang\Desktop\大三上\算法与数据结构\安全日志分析系统"
 git log --oneline                      :: 至少 7 个提交，HEAD 以实际输出为准
 git status                             :: 应为空
-python -m pytest tests -q              :: 197 passed, 1 skipped（最终版）
+python -m pytest tests -q              :: 200 passed, 1 skipped（2026-12-12）
 python scripts\make_charts.py          :: 重新生成 12 张图
 python scripts\build_report.py         :: 重新生成报告
 ```

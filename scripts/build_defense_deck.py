@@ -378,11 +378,6 @@ def slide_cover(prs):
         "散列表索引、字符串匹配与实验验证",
         size=18, color=TEAL_LIGHT,
     )
-    add_text(
-        slide, 1.15, 4.25, 8.8, 0.8,
-        "手写两种散列表 · 手写 BF/KMP/AC · 手写归并排序\n10 万条日志 · 72 组实验 · 197 项测试",
-        size=13, color=rgb("C9D8E4"), line_spacing=1.35,
-    )
     add_text(slide, 1.15, 6.15, 7.0, 0.28, "许浩翔  ·  B24041215  ·  信息安全  ·  B240412", size=12, color=WHITE)
     add_text(slide, 1.15, 6.50, 7.0, 0.25, "指导教师：杨尚东    2026—2027 学年第一学期", size=10, color=rgb("9FB3C4"))
 
@@ -570,7 +565,7 @@ def slide_hash(prs, facts):
         "        return -1, insert_pos, ...\n"
         "    index = (index + 1) % capacity"
     )
-    add_code(slide, 7.48, 1.70, 5.08, 2.74, code, size=8.5, title="_locate：最多一整圈，保证终止")
+    add_code(slide, 7.48, 1.70, 5.08, 2.74, code, size=10.5, title="_locate：最多一整圈，保证终止")
 
     add_bullets(
         slide, 7.48, 4.62, 5.05, 1.25,
@@ -937,7 +932,7 @@ def slide_backup_code1(prs):
         "        index = (index + 1) % capacity\n"
         "    return -1, first_tombstone, ..."
     )
-    add_code(slide, 0.65, 1.65, 5.95, 4.55, code1, size=7.8, title="线性探测 _locate（节选）")
+    add_code(slide, 0.65, 1.65, 5.95, 4.55, code1, size=10.2, title="线性探测 _locate（节选）")
 
     code2 = (
         "def build_prefix_table(pattern):\n"
@@ -956,7 +951,7 @@ def slide_backup_code1(prs):
         "            index += 1\n"
         "    return table"
     )
-    add_code(slide, 6.78, 1.65, 5.90, 4.55, code2, size=7.8, title="KMP 前缀表（节选）")
+    add_code(slide, 6.78, 1.65, 5.90, 4.55, code2, size=10.2, title="KMP 前缀表（节选）")
 
     add_text(
         slide, 0.70, 6.35, 11.9, 0.40,
@@ -990,7 +985,7 @@ def slide_backup_code2(prs):
         "self._built = True\n"
         "self._materialize_table()"
     )
-    add_code(slide, 0.65, 1.65, 5.95, 4.55, code1, size=7.6, title="AC build：BFS + fail + 输出传播（节选）")
+    add_code(slide, 0.65, 1.65, 5.95, 4.55, code1, size=9.4, title="AC build：BFS + fail + 输出传播（节选）")
 
     code2 = (
         "width = 1\n"
@@ -1009,7 +1004,7 @@ def slide_backup_code2(prs):
         "    width *= 2\n"
         "return source"
     )
-    add_code(slide, 6.78, 1.65, 5.90, 4.55, code2, size=7.6, title="自底向上归并（节选）")
+    add_code(slide, 6.78, 1.65, 5.90, 4.55, code2, size=9.4, title="自底向上归并（节选）")
 
     add_text(
         slide, 0.70, 6.35, 11.9, 0.40,
