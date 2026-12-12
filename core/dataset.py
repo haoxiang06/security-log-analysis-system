@@ -153,7 +153,7 @@ def generate_logs(
 ):
     """生成 count 条模拟日志，返回 LogRecord 列表。
 
-    distinct_ips 默认取 count/10（与交接文档的实验矩阵一致），生成后可以
+    distinct_ips 默认取 count/10，生成后可以
     用 actual_distinct_ip_count 校验。
     """
     if count <= 0:

@@ -22,7 +22,7 @@ RUNLOG_DIR = RESULTS_DIR / "runs"
 
 DOCS_DIR = PROJECT_ROOT / "docs"
 
-# 实验基础种子（交接文档规定）
+# 实验基础种子，用于重复生成同一组输入。
 BASE_SEED = 20261207
 
 # 日志事件类型：内部统一使用英文常量，界面显示中文
