@@ -582,7 +582,8 @@ def slide_strings(prs, facts):
     add_text(slide,7.02,2.74,5.20,0.32,"关键词 he、she、his、hers",size=15,color=GRAY)
     for x,label in [(7.10,"s"),(8.45,"sh"),(9.80,"she")]:
         shape=slide.shapes.add_shape(MSO_SHAPE.OVAL,Inches(x),Inches(3.40),Inches(0.89),Inches(0.67))
-        shape.fill.solid(); shape.fill.fore_color.rgb=PALE
+        shape.fill.solid()
+        shape.fill.fore_color.rgb = PALE
         shape.line.color.rgb=ACCENT
         add_text(slide,x,3.56,0.89,0.32,label,size=18,align=PP_ALIGN.CENTER,font=CODE_FONT)
     for x,ch in [(8.06,"h"),(9.40,"e")]:

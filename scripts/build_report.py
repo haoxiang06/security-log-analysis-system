@@ -959,8 +959,7 @@ def section_five(writer, data):
     writer.body(
         "计时路径关闭操作计数：散列表不更新 HashMetrics，"
         "BF/KMP 不累加字符比较次数；ASL、冲突次数、字符比较次数等指标由同一份输入上的"
-        "独立计数路径得到，两条路径的返回结果在每组实验中逐项核对。旧计数口径的基线保留在"
-        "results/_history/20261209_pre_nocount，两组耗时不能混在同一张图里比较。"
+        "独立计数路径得到，两条路径的返回结果在每组实验中逐项核对。"
     )
     writer.table(
         ("项目", "取值"),
@@ -1554,6 +1553,13 @@ def section_nine(writer, last_paragraph, data):
 def build_report(template_path, output_path):
     document = docx.Document(str(template_path))
     fill_cover(document)
+
+    # 章标题随正文排版，避免单独留在上一页末尾。
+    for prefix in ("一、", "二、", "三、", "四、", "五、", "六、", "七、", "八、", "九、"):
+        heading = find_paragraph(document, prefix)
+        if heading is not None:
+            heading.paragraph_format.keep_with_next = True
+            heading.paragraph_format.keep_together = True
 
     headings = [
         ("一、", "二、"),
