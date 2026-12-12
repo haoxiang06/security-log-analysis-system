@@ -77,7 +77,7 @@ DEFAULT_AC_CONFIG = {
     "base_seed": BASE_SEED,
 }
 
-# 真实日志端到端检索用的关键词（与演示数据同源）
+# 模拟日志端到端检索用的关键词（与演示数据同源）
 LOG_KEYWORDS = [
     "登录失败",
     "union select",
@@ -385,7 +385,7 @@ def run_hash_experiments(
                     if _should_stop(should_stop):
                         result.stopped = True
                         result.missing.append(
-                            self_key(size, scenario, kind, load)
+                            _group_key(size, scenario, kind, load)
                         )
                         continue
                     capacity = max(1, int(math.ceil(actual_distinct / float(load))))
@@ -433,7 +433,7 @@ def run_hash_experiments(
                     insert_probes = metrics.insert_probes
                     max_insert_probes = metrics.max_insert_probes
 
-                    # 计时路径与计数路径必须给出相同的桶内容；用长度和做一次核对。
+                    # 两条路径都应检索到相同条数，用总命中数检查计时路径。
                     expected_success_len = 0
                     for key in success_keys:
                         expected_success_len += len(counted_index.ids_for_ip_no_stats(key))
@@ -504,12 +504,12 @@ def run_hash_experiments(
 
                     summary = _summarize_hash_group(group_rows)
                     result.summary.append(summary)
-                    result.completed.append(self_key(size, scenario, kind, load))
+                    result.completed.append(_group_key(size, scenario, kind, load))
 
     return result.finish()
 
 
-def self_key(size, scenario, kind, load):
+def _group_key(size, scenario, kind, load):
     return "N=%d|%s|%s|%.2f" % (size, scenario, kind, load)
 
 
@@ -984,7 +984,7 @@ def _summarize_ac(rows):
     return merge_sort(summary, lambda a, b: _num_compare(a["pattern_count"], b["pattern_count"]))
 
 
-# ---------------- 真实日志端到端检索 ----------------
+# ---------------- 模拟日志端到端检索 ----------------
 
 LOG_SEARCH_FIELDS = (
     "experiment",

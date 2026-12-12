@@ -6,7 +6,7 @@
   同一个键再次出现时是往列表里追加，而不是覆盖。
 * IP 索引和用户索引使用同一种实现（线性探测或链地址），所以两边的行为一致；
   界面上切换实现后重新构建，查询结果必须完全相同。
-* 两个表共享同一个 HashSpec，保证同一份数据的散列分布只由实现方式决定。
+* 两个表共享同一个 HashSpec，保证两张表使用相同的散列规则。
 """
 
 from .hashtable import create_table
@@ -87,6 +87,7 @@ class LogIndex:
 
     def remove(self, record):
         """删除一条日志：两个索引同步移除该编号。"""
+        # 移除一个编号；同键仍有其他记录时，保留该键和剩余编号。
         removed_ip = self.ip_table.remove_bucket_item(record.ip, record.log_id)
         removed_user = True
         if self.user_table is not None:

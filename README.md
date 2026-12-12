@@ -52,6 +52,7 @@ python scripts\build_report.py
 | `results/hash/`、`results/string/` | 原始实验数据、汇总数据和运行元数据 |
 | `results/figures/`、`results/screenshots/` | 图表、界面截图及来源记录 |
 | `docs/` | 设计报告、模板副本和演示文稿 |
+| `assets/diagrams/` | 结构与算法示意图的 SVG 源文件 |
 
 报告为 `docs/基于散列表与字符串匹配的安全日志分析系统-设计报告.docx`，同名 PDF 用于阅读。
 演示文稿为 `docs/答辩准备/答辩演示.pptx`，附同名 PDF。
@@ -92,4 +93,4 @@ git log --date=short --format="%h %ad %s"
 git show 提交号 --stat
 ```
 
-私有远程仓库：https://github.com/haoxiang06/security-log-analysis-system
+仓库地址：https://github.com/haoxiang06/security-log-analysis-system

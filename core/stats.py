@@ -168,7 +168,7 @@ class ScreeningResult:
 
 
 def _stats_table(stats):
-    """把统计列表放进一张散列表，便于按关键字 O(1) 取到 KeyStat。"""
+    """把统计列表放进一张散列表，便于按关键字查到 KeyStat，平均查找为 O(1)。"""
     table = ChainedHashTable(capacity=max(16, len(stats) * 2), auto_resize=True)
     for stat in stats:
         table.put(stat.key, stat)
@@ -251,6 +251,7 @@ def screen_records(store, thresholds, keywords=None):
         automaton.build()
         keyword_list = automaton.patterns
 
+    # 累计次数决定是否触发规则，输出的仍是该规则对应的具体日志。
     collected = []  # 按首次命中顺序
     position_table = ChainedHashTable(capacity=64, auto_resize=True)
 

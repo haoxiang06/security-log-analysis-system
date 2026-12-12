@@ -43,3 +43,23 @@ demo_output/
 # Local submission copies and archives
 /提交材料/
 results/runs/reproduce_quick_summary.json
+
+# Local study and preparation notes
+/docs/DSH下一阶段优化指令.md
+/docs/交接给Codex.md
+/docs/最终验收清单.md
+/docs/进度与交接.md
+/docs/零基础学习与操作说明.md
+/docs/答辩准备/00_周二验收行动清单.md
+/docs/答辩准备/01_评分表与证据索引.md
+/docs/答辩准备/02_答辩讲稿与PPT说明.md
+/docs/答辩准备/03_高频题库_130问.md
+/docs/答辩准备/04_代码走查与白板训练.md
+/docs/答辩准备/05_全真模拟答辩实录.md
+/docs/答辩准备/06_现场演示与故障预案.md
+/docs/答辩准备/07_一页纸速记卡.md
+/docs/答辩准备/README.md
+/docs/答辩准备/答辩抽题器.html
+/docs/答辩准备/题库数据.json
+/scripts/build_defense_quiz.py
+/docs/项目讲解.md

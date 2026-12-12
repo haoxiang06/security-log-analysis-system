@@ -1,0 +1,204 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="504pt" height="228pt" viewBox="0 0 504 228" version="1.1">
+ <metadata>
+  <rdf:RDF>
+   <ns2:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <ns2:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </ns2:Agent>
+    </dc:creator>
+   </ns2:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 228  L 504 228  L 504 0  L 0 0  z " style="fill: #ffffff" />
+  </g>
+  <g id="axes_1">
+   <g id="node-r0-s0"><g id="r0-s0-0">
+    <path d="M 141 57  L 175 57  Q 178 57 178 60  L 178 82  Q 178 85 175 85  L 141 85  Q 138 85 138 82  L 138 60  Q 138 57 141 57  z " clip-path="url(#p86c8d6ed13)" style="fill: #ffffff; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r0-s0-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="158" y="73.753906" transform="rotate(-0 158 73.753906)">空</text>
+   </g>
+   </g><g id="node-r0-s1"><g id="r0-s1-0">
+    <path d="M 186 57  L 220 57  Q 223 57 223 60  L 223 82  Q 223 85 220 85  L 186 85  Q 183 85 183 82  L 183 60  Q 183 57 186 57  z " clip-path="url(#p86c8d6ed13)" style="fill: #e9f0f5; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r0-s1-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="203" y="73.753906" transform="rotate(-0 203 73.753906)">1</text>
+   </g>
+   </g><g id="node-r0-s2"><g id="r0-s2-0">
+    <path d="M 231 57  L 265 57  Q 268 57 268 60  L 268 82  Q 268 85 265 85  L 231 85  Q 228 85 228 82  L 228 60  Q 228 57 231 57  z " clip-path="url(#p86c8d6ed13)" style="fill: #e9f0f5; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r0-s2-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="248" y="73.753906" transform="rotate(-0 248 73.753906)">8</text>
+   </g>
+   </g><g id="node-r0-s3"><g id="r0-s3-0">
+    <path d="M 276 57  L 310 57  Q 313 57 313 60  L 313 82  Q 313 85 310 85  L 276 85  Q 273 85 273 82  L 273 60  Q 273 57 276 57  z " clip-path="url(#p86c8d6ed13)" style="fill: #e9f0f5; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r0-s3-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="293" y="73.753906" transform="rotate(-0 293 73.753906)">15</text>
+   </g>
+   </g><g id="node-r0-s4"><g id="r0-s4-0">
+    <path d="M 321 57  L 355 57  Q 358 57 358 60  L 358 82  Q 358 85 355 85  L 321 85  Q 318 85 318 82  L 318 60  Q 318 57 321 57  z " clip-path="url(#p86c8d6ed13)" style="fill: #ffffff; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r0-s4-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="338" y="73.753906" transform="rotate(-0 338 73.753906)">空</text>
+   </g>
+   </g><g id="node-r0-s5"><g id="r0-s5-0">
+    <path d="M 366 57  L 400 57  Q 403 57 403 60  L 403 82  Q 403 85 400 85  L 366 85  Q 363 85 363 82  L 363 60  Q 363 57 366 57  z " clip-path="url(#p86c8d6ed13)" style="fill: #ffffff; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r0-s5-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="383" y="73.753906" transform="rotate(-0 383 73.753906)">空</text>
+   </g>
+   </g><g id="node-r0-s6"><g id="r0-s6-0">
+    <path d="M 411 57  L 445 57  Q 448 57 448 60  L 448 82  Q 448 85 445 85  L 411 85  Q 408 85 408 82  L 408 60  Q 408 57 411 57  z " clip-path="url(#p86c8d6ed13)" style="fill: #ffffff; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r0-s6-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="428" y="73.753906" transform="rotate(-0 428 73.753906)">空</text>
+   </g>
+   </g><g id="node-r1-s0"><g id="r1-s0-0">
+    <path d="M 141 114  L 175 114  Q 178 114 178 117  L 178 139  Q 178 142 175 142  L 141 142  Q 138 142 138 139  L 138 117  Q 138 114 141 114  z " clip-path="url(#p86c8d6ed13)" style="fill: #ffffff; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r1-s0-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="158" y="130.753906" transform="rotate(-0 158 130.753906)">空</text>
+   </g>
+   </g><g id="node-r1-s1"><g id="r1-s1-0">
+    <path d="M 186 114  L 220 114  Q 223 114 223 117  L 223 139  Q 223 142 220 142  L 186 142  Q 183 142 183 139  L 183 117  Q 183 114 186 114  z " clip-path="url(#p86c8d6ed13)" style="fill: #e9f0f5; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r1-s1-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="203" y="130.753906" transform="rotate(-0 203 130.753906)">1</text>
+   </g>
+   </g><g id="node-r1-s2"><g id="r1-s2-0">
+    <path d="M 231 114  L 265 114  Q 268 114 268 117  L 268 139  Q 268 142 265 142  L 231 142  Q 228 142 228 139  L 228 117  Q 228 114 231 114  z " clip-path="url(#p86c8d6ed13)" style="fill: #e9f0f5; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r1-s2-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="248" y="130.753906" transform="rotate(-0 248 130.753906)">墓碑</text>
+   </g>
+   </g><g id="node-r1-s3"><g id="r1-s3-0">
+    <path d="M 276 114  L 310 114  Q 313 114 313 117  L 313 139  Q 313 142 310 142  L 276 142  Q 273 142 273 139  L 273 117  Q 273 114 276 114  z " clip-path="url(#p86c8d6ed13)" style="fill: #e9f0f5; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r1-s3-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="293" y="130.753906" transform="rotate(-0 293 130.753906)">15</text>
+   </g>
+   </g><g id="node-r1-s4"><g id="r1-s4-0">
+    <path d="M 321 114  L 355 114  Q 358 114 358 117  L 358 139  Q 358 142 355 142  L 321 142  Q 318 142 318 139  L 318 117  Q 318 114 321 114  z " clip-path="url(#p86c8d6ed13)" style="fill: #ffffff; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r1-s4-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="338" y="130.753906" transform="rotate(-0 338 130.753906)">空</text>
+   </g>
+   </g><g id="node-r1-s5"><g id="r1-s5-0">
+    <path d="M 366 114  L 400 114  Q 403 114 403 117  L 403 139  Q 403 142 400 142  L 366 142  Q 363 142 363 139  L 363 117  Q 363 114 366 114  z " clip-path="url(#p86c8d6ed13)" style="fill: #ffffff; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r1-s5-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="383" y="130.753906" transform="rotate(-0 383 130.753906)">空</text>
+   </g>
+   </g><g id="node-r1-s6"><g id="r1-s6-0">
+    <path d="M 411 114  L 445 114  Q 448 114 448 117  L 448 139  Q 448 142 445 142  L 411 142  Q 408 142 408 139  L 408 117  Q 408 114 411 114  z " clip-path="url(#p86c8d6ed13)" style="fill: #ffffff; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r1-s6-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="428" y="130.753906" transform="rotate(-0 428 130.753906)">空</text>
+   </g>
+   </g><g id="node-r2-s0"><g id="r2-s0-0">
+    <path d="M 141 174  L 175 174  Q 178 174 178 177  L 178 199  Q 178 202 175 202  L 141 202  Q 138 202 138 199  L 138 177  Q 138 174 141 174  z " clip-path="url(#p86c8d6ed13)" style="fill: #ffffff; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r2-s0-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="158" y="190.753906" transform="rotate(-0 158 190.753906)">空</text>
+   </g>
+   </g><g id="node-r2-s1"><g id="r2-s1-0">
+    <path d="M 186 174  L 220 174  Q 223 174 223 177  L 223 199  Q 223 202 220 202  L 186 202  Q 183 202 183 199  L 183 177  Q 183 174 186 174  z " clip-path="url(#p86c8d6ed13)" style="fill: #e9f0f5; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r2-s1-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="203" y="190.753906" transform="rotate(-0 203 190.753906)">1</text>
+   </g>
+   </g><g id="node-r2-s2"><g id="r2-s2-0">
+    <path d="M 231 174  L 265 174  Q 268 174 268 177  L 268 199  Q 268 202 265 202  L 231 202  Q 228 202 228 199  L 228 177  Q 228 174 231 174  z " clip-path="url(#p86c8d6ed13)" style="fill: #e9f0f5; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r2-s2-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="248" y="190.753906" transform="rotate(-0 248 190.753906)">22</text>
+   </g>
+   </g><g id="node-r2-s3"><g id="r2-s3-0">
+    <path d="M 276 174  L 310 174  Q 313 174 313 177  L 313 199  Q 313 202 310 202  L 276 202  Q 273 202 273 199  L 273 177  Q 273 174 276 174  z " clip-path="url(#p86c8d6ed13)" style="fill: #e9f0f5; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r2-s3-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="293" y="190.753906" transform="rotate(-0 293 190.753906)">15</text>
+   </g>
+   </g><g id="node-r2-s4"><g id="r2-s4-0">
+    <path d="M 321 174  L 355 174  Q 358 174 358 177  L 358 199  Q 358 202 355 202  L 321 202  Q 318 202 318 199  L 318 177  Q 318 174 321 174  z " clip-path="url(#p86c8d6ed13)" style="fill: #ffffff; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r2-s4-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="338" y="190.753906" transform="rotate(-0 338 190.753906)">空</text>
+   </g>
+   </g><g id="node-r2-s5"><g id="r2-s5-0">
+    <path d="M 366 174  L 400 174  Q 403 174 403 177  L 403 199  Q 403 202 400 202  L 366 202  Q 363 202 363 199  L 363 177  Q 363 174 366 174  z " clip-path="url(#p86c8d6ed13)" style="fill: #ffffff; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r2-s5-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="383" y="190.753906" transform="rotate(-0 383 190.753906)">空</text>
+   </g>
+   </g><g id="node-r2-s6"><g id="r2-s6-0">
+    <path d="M 411 174  L 445 174  Q 448 174 448 177  L 448 199  Q 448 202 445 202  L 411 202  Q 408 202 408 199  L 408 177  Q 408 174 411 174  z " clip-path="url(#p86c8d6ed13)" style="fill: #ffffff; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="r2-s6-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="428" y="190.753906" transform="rotate(-0 428 190.753906)">空</text>
+   </g>
+   </g><g id="patch_2">
+    <path d="M 204.50238 149  Q 225.501185 149 245.214251 149  " clip-path="url(#p86c8d6ed13)" style="fill: none; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+    <path d="M 241.614251 147.2  L 245.214251 149  L 241.614251 150.8  z " clip-path="url(#p86c8d6ed13)" style="fill: #355c7d; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+   </g>
+   <g id="patch_3">
+    <path d="M 249.50238 149  Q 270.501185 149 290.214251 149  " clip-path="url(#p86c8d6ed13)" style="fill: none; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+    <path d="M 286.614251 147.2  L 290.214251 149  L 286.614251 150.8  z " clip-path="url(#p86c8d6ed13)" style="fill: #355c7d; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+   </g>
+   <g id="text_1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #62778a" x="12" y="16.753906" transform="rotate(-0 12 16.753906)">固定容量 7，h(k) = k mod 7</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="158" y="40.478516" transform="rotate(-0 158 40.478516)">0</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="203" y="40.478516" transform="rotate(-0 203 40.478516)">1</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="248" y="40.478516" transform="rotate(-0 248 40.478516)">2</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="293" y="40.478516" transform="rotate(-0 293 40.478516)">3</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="338" y="40.478516" transform="rotate(-0 338 40.478516)">4</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="383" y="40.478516" transform="rotate(-0 383 40.478516)">5</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="428" y="40.478516" transform="rotate(-0 428 40.478516)">6</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #213547" x="12" y="73.753906" transform="rotate(-0 12 73.753906)">① 插入 1、8、15</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #213547" x="12" y="130.753906" transform="rotate(-0 12 130.753906)">② 删除 8，查找 15</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #213547" x="12" y="190.753906" transform="rotate(-0 12 190.753906)">③ 插入 22</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #355c7d" x="324" y="153.478516" transform="rotate(-0 324 153.478516)">越过墓碑，找到 15</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #355c7d" x="160" y="217.478516" transform="rotate(-0 160 217.478516)">记住墓碑位置；确认无重复键后复用</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p86c8d6ed13">
+   <rect x="0" y="0" width="504" height="228" />
+  </clipPath>
+ </defs>
+</svg>

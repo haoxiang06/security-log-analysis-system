@@ -1,0 +1,133 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="504pt" height="318pt" viewBox="0 0 504 318" version="1.1">
+ <metadata>
+  <rdf:RDF>
+   <ns2:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <ns2:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </ns2:Agent>
+    </dc:creator>
+   </ns2:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 318  L 504 318  L 504 0  L 0 0  z " style="fill: #ffffff" />
+  </g>
+  <g id="axes_1">
+   <g id="node-input"><g id="input-0">
+    <path d="M 138 10  L 366 10  Q 369 10 369 13  L 369 46  Q 369 49 366 49  L 138 49  Q 135 49 135 46  L 135 13  Q 135 10 138 10  z " clip-path="url(#p6a81934668)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="input-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="252" y="32.253906" transform="rotate(-0 252 32.253906)">生成日志 / 导入 CSV</text>
+   </g>
+   </g><g id="patch_2">
+    <path d="M 252 51.499023  Q 252 59.997458 252 67.210153  " clip-path="url(#p6a81934668)" style="fill: none; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+    <path d="M 253.8 63.610153  L 252 67.210153  L 250.2 63.610153  z " clip-path="url(#p6a81934668)" style="fill: #355c7d; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+   </g>
+   <g id="node-validate"><g id="validate-0">
+    <path d="M 138 71  L 366 71  Q 369 71 369 74  L 369 107  Q 369 110 366 110  L 138 110  Q 135 110 135 107  L 135 74  Q 135 71 138 71  z " clip-path="url(#p6a81934668)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="validate-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="252" y="93.429688" transform="rotate(-0 252 93.429688)">校验字段 · 分配 log_id</text>
+   </g>
+   </g><g id="patch_3">
+    <path d="M 370.499634 90  Q 386.499412 90 401.213451 90  " clip-path="url(#p6a81934668)" style="fill: none; stroke: #62778a; stroke-width: 1.15; stroke-linecap: round" />
+    <path d="M 397.613451 88.2  L 401.213451 90  L 397.613451 91.8  z " clip-path="url(#p6a81934668)" style="fill: #62778a; stroke: #62778a; stroke-width: 1.15; stroke-linecap: round" />
+   </g>
+   <g id="node-errors"><g id="errors-0">
+    <path d="M 408 74  L 490 74  Q 493 74 493 77  L 493 104  Q 493 107 490 107  L 408 107  Q 405 107 405 104  L 405 77  Q 405 74 408 74  z " clip-path="url(#p6a81934668)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="errors-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="449" y="93.253906" transform="rotate(-0 449 93.253906)">错误行提示</text>
+   </g>
+   </g><g id="patch_4">
+    <path d="M 252 112.501221  Q 252 122.001174 252 130.215388  " clip-path="url(#p6a81934668)" style="fill: none; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+    <path d="M 253.8 126.615388  L 252 130.215388  L 250.2 126.615388  z " clip-path="url(#p6a81934668)" style="fill: #355c7d; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+   </g>
+   <g id="node-store"><g id="store-0">
+    <path d="M 138 134  L 366 134  Q 369 134 369 137  L 369 170  Q 369 173 366 173  L 138 173  Q 135 173 135 170  L 135 137  Q 135 134 138 134  z " clip-path="url(#p6a81934668)" style="fill: #e9f0f5; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="store-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="252" y="156.253906" transform="rotate(-0 252 156.253906)">保存日志 · 建立编号与双关键字索引</text>
+   </g>
+   </g><g id="patch_5">
+    <path d="M 82 197.498291  Q 82 205.499255 82 212.214481  " clip-path="url(#p6a81934668)" style="fill: none; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+    <path d="M 83.8 208.614481  L 82 212.214481  L 80.2 208.614481  z " clip-path="url(#p6a81934668)" style="fill: #355c7d; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+   </g>
+   <g id="node-query"><g id="query-0">
+    <path d="M 15 216  L 149 216  Q 152 216 152 219  L 152 263  Q 152 266 149 266  L 15 266  Q 12 266 12 263  L 12 219  Q 12 216 15 216  z " clip-path="url(#p6a81934668)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="query-1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="82" y="235.753906" transform="rotate(-0 82 235.753906)">按 IP / 用户查询</text>
+   </g>
+   <g id="query-2">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="82" y="254.478516" transform="rotate(-0 82 254.478516)">散列表定位编号</text>
+   </g>
+   </g><g id="patch_6">
+    <path d="M 82 268.499023  Q 82 276.997458 82 284.210153  " clip-path="url(#p6a81934668)" style="fill: none; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+    <path d="M 83.8 280.610153  L 82 284.210153  L 80.2 280.610153  z " clip-path="url(#p6a81934668)" style="fill: #355c7d; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+   </g>
+   <g id="patch_7">
+    <path d="M 252 197.498291  Q 252 205.499255 252 212.214481  " clip-path="url(#p6a81934668)" style="fill: none; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+    <path d="M 253.8 208.614481  L 252 212.214481  L 250.2 208.614481  z " clip-path="url(#p6a81934668)" style="fill: #355c7d; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+   </g>
+   <g id="node-search"><g id="search-0">
+    <path d="M 185 216  L 319 216  Q 322 216 322 219  L 322 263  Q 322 266 319 266  L 185 266  Q 182 266 182 263  L 182 219  Q 182 216 185 216  z " clip-path="url(#p6a81934668)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="search-1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="252" y="235.753906" transform="rotate(-0 252 235.753906)">按内容检索</text>
+   </g>
+   <g id="search-2">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="252" y="254.478516" transform="rotate(-0 252 254.478516)">BF / KMP / AC</text>
+   </g>
+   </g><g id="patch_8">
+    <path d="M 252 268.499023  Q 252 276.997458 252 284.210153  " clip-path="url(#p6a81934668)" style="fill: none; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+    <path d="M 253.8 280.610153  L 252 284.210153  L 250.2 280.610153  z " clip-path="url(#p6a81934668)" style="fill: #355c7d; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+   </g>
+   <g id="patch_9">
+    <path d="M 422 197.498291  Q 422 205.499255 422 212.214481  " clip-path="url(#p6a81934668)" style="fill: none; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+    <path d="M 423.8 208.614481  L 422 212.214481  L 420.2 208.614481  z " clip-path="url(#p6a81934668)" style="fill: #355c7d; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+   </g>
+   <g id="node-stats"><g id="stats-0">
+    <path d="M 355 216  L 489 216  Q 492 216 492 219  L 492 263  Q 492 266 489 266  L 355 266  Q 352 266 352 263  L 352 219  Q 352 216 355 216  z " clip-path="url(#p6a81934668)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="stats-1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="422" y="235.753906" transform="rotate(-0 422 235.753906)">统计与筛查</text>
+   </g>
+   <g id="stats-2">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="422" y="254.478516" transform="rotate(-0 422 254.478516)">计数 / 排序 / 阈值</text>
+   </g>
+   </g><g id="patch_10">
+    <path d="M 422 268.499023  Q 422 276.997458 422 284.210153  " clip-path="url(#p6a81934668)" style="fill: none; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+    <path d="M 423.8 280.610153  L 422 284.210153  L 420.2 280.610153  z " clip-path="url(#p6a81934668)" style="fill: #355c7d; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+   </g>
+   <g id="line2d_1">
+    <path d="M 82 196  L 422 196  " clip-path="url(#p6a81934668)" style="fill: none; stroke: #c2ced8; stroke-width: 0.9; stroke-linecap: square" />
+   </g>
+   <g id="line2d_2">
+    <path d="M 252 174  L 252 196  " clip-path="url(#p6a81934668)" style="fill: none; stroke: #c2ced8; stroke-width: 0.9; stroke-linecap: square" />
+   </g>
+   <g id="text_1">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #355c7d" x="82" y="302.478516" transform="rotate(-0 82 302.478516)">对应日志记录</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #355c7d" x="252" y="302.478516" transform="rotate(-0 252 302.478516)">关键词与匹配位置</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #355c7d" x="422" y="302.478516" transform="rotate(-0 422 302.478516)">排名与待核查记录</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p6a81934668">
+   <rect x="0" y="0" width="504" height="318" />
+  </clipPath>
+ </defs>
+</svg>

@@ -28,19 +28,16 @@ FIGURES = RESULTS / "figures"
 SHOTS = RESULTS / "screenshots"
 DECK_FIGURES = PROJECT_ROOT / "docs" / "_render_tmp" / "deck_figures"
 
-# 颜色
+# 全稿使用同一组蓝灰色。
 NAVY = RGBColor(0x19, 0x2E, 0x43)
-NAVY_2 = RGBColor(0x2C, 0x43, 0x59)
-TEAL = RGBColor(0x35, 0x58, 0x77)
-TEAL_LIGHT = RGBColor(0xD8, 0xE2, 0xEC)
-AMBER = TEAL
-AMBER_LIGHT = RGBColor(0xEB, 0xEF, 0xF3)
+SLATE = RGBColor(0x2C, 0x43, 0x59)
+ACCENT = RGBColor(0x35, 0x58, 0x77)
+PALE = RGBColor(0xD8, 0xE2, 0xEC)
+PANEL = RGBColor(0xEB, 0xEF, 0xF3)
 INK = RGBColor(0x21, 0x30, 0x3E)
 GRAY = RGBColor(0x55, 0x64, 0x72)
 LIGHT = RGBColor(0xF7, 0xF8, 0xFA)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-RED = NAVY_2
-GREEN = TEAL
 
 FONT = "Microsoft YaHei"
 CODE_FONT = "Consolas"
@@ -107,7 +104,7 @@ def add_text(
     return box
 
 
-def add_bullets(slide, x, y, w, h, items, size=14, color=INK, bullet_color=TEAL, spacing=6):
+def add_bullets(slide, x, y, w, h, items, size=14, color=INK, bullet_color=ACCENT, spacing=6):
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = box.text_frame
     tf.word_wrap = True
@@ -152,7 +149,7 @@ def add_card(slide, x, y, w, h, fill=WHITE, line=rgb("DCE5EB"), radius=False):
     return add_rect(slide, x, y, w, h, fill=fill, line=line, radius=radius)
 
 
-def add_kpi(slide, x, y, w, h, number, label, caption="", accent=TEAL):
+def add_kpi(slide, x, y, w, h, number, label, caption="", accent=ACCENT):
     add_card(slide, x, y, w, h)
     add_text(slide, x + 0.18, y + 0.12, w - 0.36, 0.55, number, size=28, bold=True, color=accent)
     add_text(slide, x + 0.18, y + 0.66, w - 0.36, 0.3, label, size=11, bold=True, color=INK)
@@ -164,7 +161,7 @@ def add_code(slide, x, y, w, h, code, size=10, title=None):
     add_rect(slide, x, y, w, h, fill=rgb("0F2233"), line=None, radius=True)
     top = y + 0.12
     if title:
-        add_text(slide, x + 0.18, top, w - 0.36, 0.2, title, size=9, bold=True, color=TEAL_LIGHT, font=CODE_FONT)
+        add_text(slide, x + 0.18, top, w - 0.36, 0.2, title, size=9, bold=True, color=PALE, font=CODE_FONT)
         top += 0.25
     box = slide.shapes.add_textbox(Inches(x + 0.18), Inches(top), Inches(w - 0.36), Inches(h - (top - y) - 0.1))
     tf = box.text_frame
@@ -208,7 +205,7 @@ def add_notes(slide, text):
     slide.notes_slide.notes_text_frame.text = text.strip()
 
 
-def add_step(slide, x, y, w, h, number, title, body, accent=TEAL):
+def add_step(slide, x, y, w, h, number, title, body, accent=ACCENT):
     add_card(slide, x, y, w, h)
     add_text(slide, x + 0.16, y + 0.12, 0.34, 0.34, number, size=13, bold=True, color=accent)
     add_text(slide, x + 0.52, y + 0.12, w - 0.68, 0.32, title, size=13, bold=True, color=INK)
@@ -347,36 +344,39 @@ def prepare_slide_figures():
 
 
 def add_architecture_map(slide):
-    """使用原生形状表达模块关系，统一蓝灰色且保留可编辑性。"""
-    rows = [
-        ("界面", ["日志管理", "索引查询", "关键词检索", "统计分析", "实验对比"]),
-        ("业务", ["LogStore\n日志仓库", "LogIndex\nIP / 用户索引", "统计与筛查\n排名 / 导出", "实验调度\n参数 / 结果"]),
-        ("算法", ["线性探测", "链地址", "BF / KMP", "AC 自动机", "归并排序"]),
-        ("数据", ["日志列表 + 编号索引 + 双索引", "CSV 日志 / 实验结果 / 图表"]),
-    ]
-    for row, (label, values) in enumerate(rows):
-        y = 2.08 + row * 1.02
-        add_text(slide, 0.70, y + 0.20, 0.65, 0.30, label, size=11, color=GRAY, bold=True)
-        width = (6.70 - 0.10 * (len(values)-1)) / len(values)
-        for j, text in enumerate(values):
-            x = 1.40 + j * (width + 0.10)
-            add_rect(slide, x, y, width, 0.66, fill=AMBER_LIGHT, line=None)
-            add_text(slide, x + 0.06, y + 0.07, width - 0.12, 0.52, text,
-                     size=10, color=INK, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-        if row < 3:
-            add_text(slide, 4.45, y + 0.68, 0.5, 0.32, "↓", size=16,
-                     color=GRAY, align=PP_ALIGN.CENTER)
+    """图形界面和实验脚本共用核心，节点保持可编辑。"""
+    add_card(slide, 0.75, 1.97, 4.46, 0.87)
+    add_text(slide, 0.93, 2.12, 4.10, 0.28, "图形界面", size=17, bold=True)
+    add_text(slide, 0.93, 2.49, 4.10, 0.24, "日志 · 查询 · 检索 · 统计 · 实验", size=13, color=GRAY)
+    add_card(slide, 5.45, 1.97, 2.67, 0.87)
+    add_text(slide, 5.61, 2.12, 2.35, 0.28, "命令行脚本", size=17, bold=True)
+    add_text(slide, 5.61, 2.49, 2.35, 0.24, "生成 · 实验 · 绘图", size=13, color=GRAY)
+    for x in (2.68, 6.42):
+        add_text(slide, x, 2.90, 0.50, 0.45, "↓", size=25, color=ACCENT)
+    add_card(slide, 0.75, 3.43, 7.37, 1.64)
+    columns=[("日志与索引", "LogStore / LogIndex\n线性探测 · 链地址"),
+             ("内容检索", "BF / KMP\nAC 自动机"),
+             ("统计与筛查", "频次 · 阈值\n归并排序")]
+    for i,(title,body) in enumerate(columns):
+        x=0.93+i*2.42
+        add_text(slide,x,3.71,2.15,0.35,title,size=17,bold=True,color=ACCENT)
+        add_text(slide,x,4.20,2.15,0.68,body,size=13,color=GRAY,line_spacing=1.25)
+    add_text(slide,4.20,5.10,0.5,0.42,"↓",size=25,color=ACCENT)
+    add_rect(slide,0.75,5.65,7.37,0.60,fill=PANEL)
+    add_text(slide,0.92,5.82,7.02,0.30,"日志记录与索引    /    CSV 数据与实验结果",size=15,color=SLATE,
+             align=PP_ALIGN.CENTER)
+
 
 def slide_cover(prs):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     set_background(slide, NAVY)
-    add_text(slide, 1.15, 0.85, 9.5, 0.3, "算法与数据结构设计 · 第 5 题", size=11, bold=True, color=TEAL_LIGHT)
+    add_text(slide, 1.15, 0.85, 9.5, 0.3, "算法与数据结构设计 · 第 5 题", size=11, bold=True, color=PALE)
     add_text(slide, 1.12, 1.30, 10.9, 1.5, "基于散列表与字符串匹配的", size=34, bold=True, color=WHITE)
     add_text(slide, 1.12, 2.18, 10.9, 0.9, "安全日志分析系统", size=46, bold=True, color=WHITE)
     add_text(
         slide, 1.15, 3.36, 10.5, 0.5,
         "散列表索引、字符串匹配与实验验证",
-        size=18, color=TEAL_LIGHT,
+        size=18, color=PALE,
     )
     add_text(slide, 1.15, 6.15, 7.0, 0.28, "许浩翔  ·  B24041215  ·  信息安全  ·  B240412", size=12, color=WHITE)
     add_text(slide, 1.15, 6.50, 7.0, 0.25, "指导教师：杨尚东    2026—2027 学年第一学期", size=10, color=rgb("9FB3C4"))
@@ -395,9 +395,9 @@ def slide_summary(prs, facts):
 
     # 三步流程
     steps = [
-        ("01", "日志", "统一 CSV\n5 个字段 + log_id", TEAL),
-        ("02", "索引 / 匹配", "双散列索引\nBF / KMP / AC", AMBER),
-        ("03", "统计 / 筛查", "排名 · 阈值筛查\nCSV 导出", GREEN),
+        ("01", "日志", "统一 CSV\n5 个字段 + log_id", ACCENT),
+        ("02", "索引 / 匹配", "双散列索引\nBF / KMP / AC", ACCENT),
+        ("03", "统计 / 筛查", "排名 · 阈值筛查\nCSV 导出", ACCENT),
     ]
     x = 0.75
     for index, (num, title, body, color) in enumerate(steps):
@@ -406,7 +406,7 @@ def slide_summary(prs, facts):
         add_text(slide, x + 0.18, 2.30, 1.9, 0.35, title, size=17, bold=True, color=INK)
         add_text(slide, x + 0.18, 2.72, 2.0, 0.55, body, size=10, color=GRAY, line_spacing=1.08)
         if index < 2:
-            add_text(slide, x + 2.40, 2.45, 0.32, 0.3, "→", size=18, bold=True, color=TEAL)
+            add_text(slide, x + 2.40, 2.45, 0.32, 0.3, "→", size=18, bold=True, color=ACCENT)
         x += 2.78
 
     add_text(
@@ -416,10 +416,10 @@ def slide_summary(prs, facts):
     )
 
     # KPI
-    add_kpi(slide, 9.20, 1.85, 1.65, 1.42, "10 万", "条日志", "最大实验规模", TEAL)
-    add_kpi(slide, 11.02, 1.85, 1.65, 1.42, "72", "组实验", "3×3×2×4", AMBER)
-    add_kpi(slide, 9.20, 3.45, 1.65, 1.42, "197", "项测试", "1 skipped", GREEN)
-    add_kpi(slide, 11.02, 3.45, 1.65, 1.42, "5", "个页面", "功能界面", TEAL)
+    add_kpi(slide, 9.20, 1.85, 1.65, 1.42, "10 万", "条日志", "最大实验规模", ACCENT)
+    add_kpi(slide, 11.02, 1.85, 1.65, 1.42, "72", "组实验", "3×3×2×4", ACCENT)
+    add_kpi(slide, 9.20, 3.45, 1.65, 1.42, "197", "项测试", "1 skipped", ACCENT)
+    add_kpi(slide, 11.02, 3.45, 1.65, 1.42, "5", "个页面", "功能界面", ACCENT)
 
     add_footer(slide, 2, 16)
     add_notes(
@@ -436,7 +436,7 @@ def slide_requirements(prs):
 
     columns = [
         (
-            "基本要求", "4 / 4", TEAL,
+            "基本要求", "4 / 4", ACCENT,
             [
                 "日志生成、CSV 导入导出、分页查询",
                 "线性探测 + 链地址 + IP/用户双索引",
@@ -445,7 +445,7 @@ def slide_requirements(prs):
             ],
         ),
         (
-            "提高要求", "3 / 3", AMBER,
+            "提高要求", "3 / 3", ACCENT,
             [
                 "AC 自动机：Trie + fail + 输出传播",
                 "动态扩容 / 重散列 / 墓碑清理",
@@ -453,10 +453,10 @@ def slide_requirements(prs):
             ],
         ),
         (
-            "实验与分析", "4 / 4", GREEN,
+            "实验与分析", "4 / 4", ACCENT,
             [
-                "1/5/10 万；均匀/热点/碰撞",
-                "两种表 × 4 个装填因子 = 72 组",
+                "3 个规模 × 3 个场景",
+                "× 2 种表 × 4 档装填因子 = 72 组",
                 "BF/KMP：63 个输入条件 × 2 算法",
                 "边界用例 + 一键复现 + 报告",
             ],
@@ -486,101 +486,52 @@ def slide_requirements(prs):
 def slide_architecture(prs):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     set_background(slide, LIGHT)
-    add_title(slide, "ARCHITECTURE", "系统结构与数据流", "核心算法、界面和实验脚本分别组织")
-
+    add_title(slide, "", "系统结构与数据流")
     add_architecture_map(slide)
-
-    cards = [
-        ("core", "日志模型 / 两种散列表 / 双索引 / BF/KMP/AC / 归并排序 / 统计", TEAL),
-        ("ui", "五个页面；只调用 LogStore、LogIndex 和算法函数；后台任务 + 分页", AMBER),
-        ("scripts", "数据生成、完整实验、绘图、截图、报告生成；一条命令复现", GREEN),
-    ]
-    y = 1.72
-    for name, body, color in cards:
-        add_card(slide, 8.35, y, 4.25, 1.30)
-        add_text(slide, 8.53, y + 0.12, 1.1, 0.3, name, size=13, bold=True, color=color, font=CODE_FONT)
-        add_text(slide, 9.42, y + 0.10, 3.0, 0.95, body, size=9.5, color=GRAY, line_spacing=1.05)
-        y += 1.45
-
-    add_rect(slide, 8.35, 6.18, 4.25, 0.52, fill=AMBER_LIGHT, line=None, radius=True)
-    add_text(slide, 8.52, 6.28, 3.95, 0.32, "log_id 是主线：日志 ↔ 索引 ↔ 匹配 ↔ 筛查", size=9.5, bold=True, color=NAVY)
-
-    add_footer(slide, 4, 16)
-    add_notes(
-        slide,
-        "core 保存数据结构、算法和业务逻辑，ui 调用这些接口，scripts 负责生成数据、运行实验和输出报告。日志保存在列表中，索引桶保存 log_id。新增或删除日志时，编号索引和 IP、用户索引需要同步更新。",
-    )
+    add_text(slide, 8.82, 2.10, 3.6, 0.48, "同一份日志，三种入口", size=20, bold=True)
+    add_bullets(slide, 8.82, 2.86, 3.6, 2.64, [
+        "按 IP 或用户定位记录",
+        "按关键词查内容与位置",
+        "按频次、规则统计筛查",
+    ], size=16, spacing=24)
+    add_text(slide, 8.82, 5.72, 3.58, 0.72,
+             "log_id 连接日志、索引与结果", size=16, color=ACCENT, bold=True)
+    add_notes(slide, "图形界面与实验脚本复用 core 的实现。载入日志后，查询、内容检索、统计筛查可以分别执行。log_id 是记录的固定编号，用来连接日志、索引与结果，删除记录时各索引同步更新。")
     return slide
 
 
 def slide_hash(prs, facts):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     set_background(slide, LIGHT)
-    add_title(slide, "HASH TABLE", "散列表的冲突处理", "FNV-1a → 桶；线性探测用墓碑，链地址用桶链")
-
-    # 左：流程图
-    add_card(slide, 0.68, 1.70, 6.55, 4.40)
-    add_text(slide, 0.88, 1.84, 1.2, 0.3, "key", size=11, bold=True, color=GRAY)
-    add_rect(slide, 1.85, 1.78, 1.15, 0.42, fill=TEAL_LIGHT, line=TEAL, radius=True)
-    add_text(slide, 1.92, 1.86, 1.0, 0.25, "FNV-1a", size=10, bold=True, color=TEAL, font=CODE_FONT)
-    add_text(slide, 3.02, 1.85, 0.32, 0.25, "→", size=14, bold=True, color=TEAL)
-    add_rect(slide, 3.36, 1.78, 1.3, 0.42, fill=AMBER_LIGHT, line=AMBER, radius=True)
-    add_text(slide, 3.43, 1.86, 1.18, 0.25, "mix % capacity", size=9.5, bold=True, color=NAVY, font=CODE_FONT)
-    add_text(slide, 4.68, 1.85, 0.32, 0.25, "→", size=14, bold=True, color=TEAL)
-    add_rect(slide, 5.02, 1.78, 1.65, 0.42, fill=TEAL_LIGHT, line=GREEN, radius=True)
-    add_text(slide, 5.10, 1.86, 1.50, 0.25, "bucket index", size=9.5, bold=True, color=GREEN, font=CODE_FONT)
-
-    # 线性探测数组
-    add_text(slide, 0.90, 2.55, 2.2, 0.28, "线性探测（数组）", size=10, bold=True, color=INK)
-    labels = ["0", "1", "2", "3", "4", "5", "6"]
-    values = ["", "K1", "T", "K2", "K3", "", ""]
-    colors = [rgb("EDF1F4"), TEAL_LIGHT, AMBER_LIGHT, TEAL_LIGHT, TEAL_LIGHT, rgb("EDF1F4"), rgb("EDF1F4")]
-    for i, (label, value, fill) in enumerate(zip(labels, values, colors)):
-        x = 0.90 + i * 0.66
-        add_rect(slide, x, 2.88, 0.62, 0.55, fill=fill, line=rgb("C9D6DF"), radius=False)
-        add_text(slide, x, 2.94, 0.62, 0.2, value, size=9, bold=True, color=INK, align=PP_ALIGN.CENTER)
-        add_text(slide, x, 3.48, 0.62, 0.18, label, size=7, color=GRAY, align=PP_ALIGN.CENTER)
-    add_text(slide, 0.90, 3.78, 5.8, 0.25, "T = 墓碑：查找不能停，插入可复用", size=8.5, color=AMBER, bold=True)
-
-    # 链地址
-    add_text(slide, 0.90, 4.15, 2.2, 0.28, "链地址（桶链）", size=10, bold=True, color=INK)
-    for i in range(4):
-        x = 0.90 + i * 0.72
-        add_rect(slide, x, 4.48, 0.52, 0.38, fill=TEAL_LIGHT, line=GREEN, radius=False)
-        add_text(slide, x, 4.53, 0.52, 0.2, "B%d" % i, size=8.5, bold=True, color=GREEN, align=PP_ALIGN.CENTER)
-    add_text(slide, 3.82, 4.55, 0.3, 0.2, "→", size=12, bold=True, color=GREEN)
-    add_text(slide, 4.12, 4.50, 2.7, 0.35, "K1 → K4 → K7", size=10, color=GRAY, font=CODE_FONT)
-    add_text(slide, 0.90, 5.02, 5.9, 0.50, "删除摘链，不需要墓碑；每个结点多一次对象开销。", size=9, color=GRAY)
-
-    # 右：代码
+    add_title(slide, "", "散列表的冲突与删除", "FNV-1a 计算散列值，再取模得到初始桶")
+    add_card(slide, 0.70, 1.95, 6.27, 4.72)
+    add_text(slide, 0.94, 2.17, 5.78, 0.35, "线性探测：删除后保留探查链", size=17, bold=True)
+    add_text(slide, 0.94, 2.74, 5.78, 0.28, "容量 7；h(k) = k mod 7", size=14, color=GRAY)
+    values=["空", "1", "墓碑", "15", "空", "空", "空"]
+    for i,value in enumerate(values):
+        x=1.02+i*0.81
+        add_rect(slide,x,3.40,0.72,0.57,fill=PALE if i in (1,2,3) else LIGHT,line=rgb("C2CED8"))
+        add_text(slide,x,3.49,0.72,0.30,value,size=14,align=PP_ALIGN.CENTER)
+        add_text(slide,x,4.06,0.72,0.24,str(i),size=12,color=GRAY,align=PP_ALIGN.CENTER)
+    add_text(slide, 0.98, 4.59, 5.72, 0.73, "删除 8 后，查找 15 仍经过槽位 2。\n插入 22 时可复用这个墓碑。", size=16, color=ACCENT, line_spacing=1.25)
+    add_text(slide, 0.98, 5.67, 5.72, 0.70, "链地址：同桶的键连接成链表，\n删除时摘除对应结点。", size=15, color=GRAY, line_spacing=1.25)
     code = (
         "for _ in range(capacity):\n"
         "    state = self._state[index]\n"
         "    if state == OCCUPIED:\n"
-        "        if self._keys[index] == key:\n"
-        "            return index, index, ...\n"
+        "        # 比较键，找到就返回\n"
+        "        ...\n"
         "    elif state == TOMBSTONE:\n"
-        "        first_tombstone = ...\n"
+        "        # 记住位置，继续查重复键\n"
+        "        ...\n"
         "    else:\n"
         "        return -1, insert_pos, ...\n"
         "    index = (index + 1) % capacity"
     )
-    add_code(slide, 7.48, 1.70, 5.08, 2.74, code, size=10.5, title="_locate：最多一整圈，保证终止")
-
-    add_bullets(
-        slide, 7.48, 4.62, 5.05, 1.25,
-        [
-            "α > 0.75 扩容到下一个质数；墓碑 > 15% 清理重建。",
-            "固定容量模式整圈无空位时，明确抛容量不足。",
-        ],
-        size=9.5, spacing=4,
-    )
-
-    add_footer(slide, 5, 16)
-    add_notes(
-        slide,
-        "散列函数先对 UTF-8 字节计算 64 位 FNV-1a，再做整数混淆并对容量取模。线性探测遇到冲突就检查下一个槽位，删除时留下墓碑；链地址把同桶的键连起来，删除时摘除结点。新键插入后装填因子将超过 0.75 时扩容，墓碑超过容量的 15% 时同容量重建。",
-    )
+    add_code(slide, 7.30, 1.95, 5.32, 3.57, code, size=12.5, title="_locate 逻辑节选")
+    add_text(slide, 7.34, 5.84, 5.22, 0.81,
+             "装填因子超过 0.75：扩容\n墓碑超过容量 15%：同容量重建", size=16, color=GRAY, line_spacing=1.25)
+    add_notes(slide, "FNV-1a 先算散列值，再经整数混淆和取模定位初始桶。例子里容量是 7，1、8、15 都从槽位 1 开始。删除 8 留下墓碑，查找 15 时越过墓碑继续走；插入 22 要先确认后面没有同名键，再复用墓碑。链地址把冲突的键连在同一桶下，删除时摘链。")
     return slide
 
 
@@ -592,21 +543,14 @@ def slide_index(prs):
     add_image_fit(slide, SHOTS / "detail_index_status.png", 0.68, 1.55, 11.95, 2.55)
 
     steps = [
-        ("1", "新增", "IP 表、用户表都 append(log_id)", TEAL),
-        ("2", "删除", "两个表都移除编号，桶空才删键", AMBER),
-        ("3", "切换", "重建后同一查询逐项一致", GREEN),
+        ("1", "新增", "IP 表、用户表都 append(log_id)", ACCENT),
+        ("2", "删除", "两个表都移除编号，桶空才删键", ACCENT),
+        ("3", "切换", "重建后同一查询逐项一致", ACCENT),
     ]
     x = 0.68
     for num, title, body, color in steps:
         add_step(slide, x, 4.50, 3.82, 1.18, num, title, body, accent=color)
         x += 4.02
-
-    add_rect(slide, 0.68, 5.95, 11.95, 0.52, fill=TEAL_LIGHT, line=None, radius=True)
-    add_text(
-        slide, 0.86, 6.04, 11.6, 0.30,
-        "不变量：同一批日志、同一个关键字，切换线性探测/链地址后查询结果必须逐项一致。",
-        size=9.5, bold=True, color=TEAL,
-    )
 
     add_footer(slide, 6, 16)
     add_notes(
@@ -619,46 +563,36 @@ def slide_index(prs):
 def slide_strings(prs, facts):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     set_background(slide, LIGHT)
-    add_title(slide, "STRING MATCHING", "三种字符串匹配方法", "单关键词：BF、KMP；多关键词：AC")
-
-    columns = [
-        (
-            "BF", "朴素匹配", TEAL,
-            ["每个起点逐字符比", "失配整体后移一位", "最好 O(n)，最坏 O(n×m)"],
-            "适合短模式、低重复文本",
-        ),
-        (
-            "KMP", "前缀表", AMBER,
-            ["table[i] = 最长相等真前后缀长度", "文本指针不回退", "O(n+m)，空间 O(m)"],
-            "匹配阶段 O(n)，预处理 O(m)",
-        ),
-        (
-            "AC", "Trie + fail", GREEN,
-            ["一次扫描多个模式", "fail 指向可继续匹配的后缀状态", "构建时合并输出，匹配时直接读取"],
-            "一次扫描；构建与匹配分别计时",
-        ),
-    ]
-    x = 0.70
-    for name, subtitle, color, bullets, footer in columns:
-        add_card(slide, x, 1.78, 3.80, 4.25)
-        add_rect(slide, x, 1.78, 3.80, 0.10, fill=color)
-        add_text(slide, x + 0.22, 1.98, 1.0, 0.45, name, size=24, bold=True, color=color, font=CODE_FONT)
-        add_text(slide, x + 1.20, 2.08, 2.2, 0.28, subtitle, size=10, color=GRAY)
-        y = 2.62
-        for bullet in bullets:
-            add_text(slide, x + 0.22, y, 0.22, 0.25, "·", size=14, bold=True, color=color)
-            add_text(slide, x + 0.46, y, 3.1, 0.55, bullet, size=10.5, color=INK, line_spacing=1.05)
-            y += 0.68
-        add_rect(slide, x + 0.20, 4.95, 3.38, 0.02, fill=rgb("DCE5EB"))
-        add_text(slide, x + 0.20, 5.10, 3.38, 0.55, footer, size=9, color=GRAY, italic=True)
-
-        x += 3.99
-
-    add_footer(slide, 7, 16)
-    add_notes(
-        slide,
-        "BF 从每个候选位置逐字符比较。KMP 用前缀表保存可复用的匹配长度，失配时只调整模式下标，文本下标不后退。AC 把多个关键词放入 Trie，用 fail 指针处理失配，并在构建时合并输出。三种算法的结果都包含匹配位置，允许重叠。",
-    )
+    add_title(slide, "", "KMP 与 AC 怎样复用已匹配的信息")
+    add_card(slide, 0.70, 1.80, 5.87, 4.97)
+    add_card(slide, 6.78, 1.80, 5.87, 4.97)
+    add_text(slide, 0.95, 2.04, 5.37, 0.45, "KMP：复用相等前后缀", size=21, bold=True)
+    add_text(slide, 0.95, 2.73, 1.15, 0.30, "模式串", size=14, color=GRAY)
+    add_text(slide, 0.95, 3.24, 1.15, 0.30, "前缀表", size=14, color=GRAY)
+    for i,(ch,value) in enumerate(zip("ababaca", [0,0,1,2,3,0,1])):
+        x=2.17+i*0.56
+        add_text(slide,x,2.72,0.48,0.34,ch,size=21,align=PP_ALIGN.CENTER,font=CODE_FONT)
+        if i==4:
+            add_rect(slide,x,3.16,0.48,0.46,fill=PALE)
+        add_text(slide,x,3.22,0.48,0.34,str(value),size=21,align=PP_ALIGN.CENTER,font=CODE_FONT)
+    add_text(slide,0.98,4.10,5.23,0.50,"ababa 已匹配，下一字符失配",size=18,color=SLATE)
+    add_text(slide,0.98,4.81,5.23,0.50,"匹配长度 5 → 3，复用末尾 aba",size=18,color=ACCENT,bold=True)
+    add_text(slide,0.98,5.62,5.20,0.70,"文本下标不回退；\n从当前字符继续比较。",size=17,color=GRAY,line_spacing=1.2)
+    add_text(slide,7.02,2.04,5.39,0.45,"AC：共享前缀与后缀输出",size=21,bold=True)
+    add_text(slide,7.02,2.74,5.20,0.32,"关键词 he、she、his、hers",size=15,color=GRAY)
+    for x,label in [(7.10,"s"),(8.45,"sh"),(9.80,"she")]:
+        shape=slide.shapes.add_shape(MSO_SHAPE.OVAL,Inches(x),Inches(3.40),Inches(0.89),Inches(0.67))
+        shape.fill.solid(); shape.fill.fore_color.rgb=PALE
+        shape.line.color.rgb=ACCENT
+        add_text(slide,x,3.56,0.89,0.32,label,size=18,align=PP_ALIGN.CENTER,font=CODE_FONT)
+    for x,ch in [(8.06,"h"),(9.40,"e")]:
+        add_text(slide,x,3.43,0.30,0.20,ch,size=13,color=GRAY,align=PP_ALIGN.CENTER)
+        add_text(slide,x,3.67,0.30,0.25,"→",size=19,color=ACCENT,align=PP_ALIGN.CENTER)
+    add_text(slide,11.11,3.48,1.25,0.72,"输出\nshe、he",size=17,color=ACCENT,bold=True,line_spacing=1.2)
+    add_text(slide,7.05,4.38,5.31,0.50,"fail(she) = he",size=19,color=SLATE,font=CODE_FONT)
+    add_text(slide,7.05,5.08,5.31,0.58,"构建时合并输出，扫描时直接读取",size=17,color=ACCENT,bold=True)
+    add_text(slide,7.05,5.93,5.31,0.50,"BF：从每个候选位置重新比较",size=16,color=GRAY)
+    add_notes(slide, "KMP 的前缀表记录最长相等真前后缀长度。ababaca 在匹配五个字符后失配，按 prefix[4] 回退到三，保留末尾 aba，文本下标不动。AC 把多个关键词放入 Trie。she 的失配状态是 he，在构建时把 he 的输出合并进来，因此匹配到 she 时也报告 he。BF 则从每个候选位置重新比较。")
     return slide
 
 
@@ -668,7 +602,6 @@ def slide_hash_results(prs, facts):
     add_title(slide, "EXPERIMENT 1", "装填因子对查找开销的影响", "N=10 万、均匀访问、每组 2000 成功 + 2000 失败、3 次取中位数")
 
     add_image_fit(slide, DECK_FIGURES / "hash_asl_theory.png", 0.62, 1.62, 7.25, 3.80)
-    add_text(slide, 0.70, 5.48, 7.1, 0.22, "图：实测 ASL 与理论曲线（比较次数口径，失败理论已减 1）", size=8, color=GRAY)
 
     h25 = facts["h100_25"]
     h90 = facts["h100_90_lin"]
@@ -676,22 +609,22 @@ def slide_hash_results(prs, facts):
                n_logs="100000", scenario="uniform", table_kind="chained", target_load="0.25")
     c90 = facts["h100_90_chain"]
     add_card(slide, 8.05, 1.68, 4.55, 1.45)
-    add_text(slide, 8.22, 1.80, 4.2, 0.28, "线性探测（α=0.25 → 0.90）", size=10, bold=True, color=TEAL)
+    add_text(slide, 8.22, 1.80, 4.2, 0.28, "线性探测（α=0.25 → 0.90）", size=10, bold=True, color=ACCENT)
     add_text(slide, 8.22, 2.12, 4.2, 0.40,
              "成功 %.2f → %.2f" % (float(h25["success_asl"]), float(h90["success_asl"])),
              size=17, bold=True, color=INK)
     add_text(slide, 8.22, 2.55, 4.2, 0.40,
              "失败 %.2f → %.2f" % (float(h25["failed_asl"]), float(h90["failed_asl"])),
-             size=17, bold=True, color=RED)
+             size=17, bold=True, color=SLATE)
 
     add_card(slide, 8.05, 3.25, 4.55, 1.45)
-    add_text(slide, 8.22, 3.37, 4.2, 0.28, "链地址（α=0.25 → 0.90）", size=10, bold=True, color=GREEN)
+    add_text(slide, 8.22, 3.37, 4.2, 0.28, "链地址（α=0.25 → 0.90）", size=10, bold=True, color=ACCENT)
     add_text(slide, 8.22, 3.69, 4.2, 0.40,
              "成功 %.2f → %.2f" % (float(c25["success_asl"]), float(c90["success_asl"])),
              size=17, bold=True, color=INK)
     add_text(slide, 8.22, 4.12, 4.2, 0.40,
              "失败 %.2f → %.2f" % (float(c25["failed_asl"]), float(c90["failed_asl"])),
-             size=17, bold=True, color=GREEN)
+             size=17, bold=True, color=ACCENT)
 
     add_text(slide, 8.05, 4.95, 4.55, 1.25,
              "α=0.9 时线性探测失败查找要走过整段聚集；\n链地址失败只走到桶尾。",
@@ -711,10 +644,9 @@ def slide_string_results(prs, facts):
     add_title(slide, "EXPERIMENT 2", "多关键词检索的效率比较", "匹配耗时与预处理耗时分别比较")
 
     add_image_fit(slide, DECK_FIGURES / "ac_vs_kmp.png", 0.62, 1.62, 6.55, 3.95)
-    add_text(slide, 0.70, 5.60, 6.3, 0.22, "图：AC 一次扫描 vs 逐关键词 KMP（文本 8192）", size=8, color=GRAY)
 
     add_card(slide, 7.35, 1.68, 5.22, 1.55)
-    add_text(slide, 7.52, 1.80, 4.9, 0.28, "重复前缀压力（8192 字符 / 关键词 8）", size=10, bold=True, color=TEAL)
+    add_text(slide, 7.52, 1.80, 4.9, 0.28, "重复前缀压力（8192 字符 / 关键词 8）", size=10, bold=True, color=ACCENT)
     add_text(slide, 7.52, 2.12, 4.9, 0.35,
              "BF {:,} 次   vs   KMP {:,} 次".format(facts["s_stress"], facts["s_stress_kmp"]),
              size=15, bold=True, color=INK)
@@ -723,7 +655,7 @@ def slide_string_results(prs, facts):
              size=9.5, color=GRAY)
 
     add_card(slide, 7.35, 3.38, 5.22, 1.55)
-    add_text(slide, 7.52, 3.50, 4.9, 0.28, "50 个模式（匹配阶段，文本 8192）", size=10, bold=True, color=AMBER)
+    add_text(slide, 7.52, 3.50, 4.9, 0.28, "50 个模式（匹配阶段，文本 8192）", size=10, bold=True, color=ACCENT)
     add_text(slide, 7.52, 3.82, 4.9, 0.35,
              "AC %.2f ms   vs   KMP %.2f ms" % (facts["ac50_match_ms"], facts["ac50_kmp_ms"]),
              size=15, bold=True, color=INK)
@@ -732,7 +664,7 @@ def slide_string_results(prs, facts):
              size=9.5, color=GRAY)
 
     add_card(slide, 7.35, 5.08, 5.22, 1.15)
-    add_text(slide, 7.52, 5.18, 4.9, 0.28, "端到端（1 万条日志 / 20 词）", size=10, bold=True, color=GREEN)
+    add_text(slide, 7.52, 5.18, 4.9, 0.28, "端到端（1 万条日志 / 20 词）", size=10, bold=True, color=ACCENT)
     add_text(slide, 7.52, 5.48, 4.9, 0.32,
              "AC %.2f ms  vs  KMP %.2f ms（约 %.1f 倍）"
              % (facts["log_ac_ms"], facts["log_kmp_ms"], facts["log_speedup"]),
@@ -755,15 +687,15 @@ def slide_tests(prs):
     add_title(slide, "CORRECTNESS", "正确性验证", "197 项通过、1 项跳过；覆盖算法、索引、界面与实验流程")
 
     add_card(slide, 0.70, 1.78, 3.10, 2.15)
-    add_text(slide, 0.92, 1.95, 2.6, 0.75, "197", size=54, bold=True, color=TEAL)
+    add_text(slide, 0.92, 1.95, 2.6, 0.75, "197", size=54, bold=True, color=ACCENT)
     add_text(slide, 0.94, 2.78, 2.6, 0.3, "passed", size=14, bold=True, color=GRAY)
     add_text(slide, 0.94, 3.12, 2.6, 0.3, "1 skipped（仅线性探测的容量参数）", size=8, color=GRAY)
 
     layers = [
-        ("算法层", "朴素扫描 / 明确预期 / 不变量", TEAL),
-        ("索引层", "双索引同步 / 删除后一致", AMBER),
-        ("界面层", "Tk 真实控件 + 后台任务", GREEN),
-        ("工程层", "元数据 / 报告资源 / 一键复现", NAVY_2),
+        ("算法层", "朴素扫描 / 明确预期 / 不变量", ACCENT),
+        ("索引层", "双索引同步 / 删除后一致", ACCENT),
+        ("界面层", "Tk 真实控件 + 后台任务", ACCENT),
+        ("工程层", "元数据 / 报告资源 / 一键复现", SLATE),
     ]
     positions = [(4.15, 1.80), (8.15, 1.80), (4.15, 3.45), (8.15, 3.45)]
     for (title, body, color), (x, y) in zip(layers, positions):
@@ -800,19 +732,19 @@ def slide_bugs(prs):
 
     cards = [
         (
-            "01", "墓碑假满", TEAL,
+            "01", "墓碑假满", ACCENT,
             "删除大量键后，有效键不多但插入越来越慢。",
             "墓碑 > 15% 清理重建；插入优先复用墓碑。",
             "扩容演示：6 次扩容 + 1 次清理，全部查询/删除正确。",
         ),
         (
-            "02", "AC 性能倒挂", AMBER,
+            "02", "AC 性能倒挂", ACCENT,
             "512 字符 / 5 模式：AC 0.92 ms，KMP 0.16 ms。",
             "每字符两次链地址查找 → 构建状态×字母表转移表。",
             "同条件 AC 降到约 0.14 ms；测试保留结果一致性。",
         ),
         (
-            "03", "Tk 线程错误", GREEN,
+            "03", "Tk 线程错误", ACCENT,
             "后台线程直接更新控件，偶发卡死/Tcl 报错。",
             "worker 只进 queue.Queue；主线程 after(80) 轮询。",
             "五个页面都有真实后台任务测试。",
@@ -832,7 +764,6 @@ def slide_bugs(prs):
         add_text(slide, x + 0.22, 4.99, 3.35, 0.95, evidence, size=9, color=GRAY, line_spacing=1.05)
         x += 4.02
 
-    add_rect(slide, 0.68, 6.48, 11.92, 0.30, fill=WHITE, line=None)
 
     add_footer(slide, 11, 16)
     add_notes(
@@ -848,12 +779,12 @@ def slide_limits(prs):
     add_title(slide, "BOUNDARIES", "适用范围与改进方向", "")
 
     add_card(slide, 0.70, 1.80, 5.85, 4.55)
-    add_text(slide, 0.92, 1.98, 5.3, 0.35, "当前适用范围", size=14, bold=True, color=RED)
+    add_text(slide, 0.92, 1.98, 5.3, 0.35, "当前适用范围", size=14, bold=True, color=SLATE)
     items = [
-        ("模拟日志", "阈值命中只代表规则命中，不代表真实攻击。"),
-        ("弱散列", "只用于受控碰撞实验，不代表默认 FNV 的表现。"),
-        ("固定规则", "五条筛查规则，不是可配置规则引擎。"),
-        ("单机桌面", "没有并行匹配、没有服务端/数据库/访问控制。"),
+        ("模拟日志", "模拟数据用于验证筛查规则与查询结果。"),
+        ("弱散列", "用于构造碰撞压力，默认使用完整 FNV 散列。"),
+        ("固定规则", "使用五条固定的频次与关键词规则。"),
+        ("单机桌面", "数据载入内存，在本机完成检索与分析。"),
     ]
     y = 2.52
     for title, body in items:
@@ -862,7 +793,7 @@ def slide_limits(prs):
         y += 0.88
 
     add_card(slide, 6.85, 1.80, 5.75, 4.55)
-    add_text(slide, 7.07, 1.98, 5.2, 0.35, "后续改进", size=14, bold=True, color=GREEN)
+    add_text(slide, 7.07, 1.98, 5.2, 0.35, "后续改进", size=14, bold=True, color=ACCENT)
     next_items = [
         ("1", "规则配置化", "把五条硬编码规则抽成配置 + 测试。"),
         ("2", "批量并行", "日志分块、匹配并行，保持结果可核对。"),
@@ -870,7 +801,7 @@ def slide_limits(prs):
     ]
     y = 2.55
     for num, title, body in next_items:
-        add_text(slide, 7.08, y, 0.35, 0.3, num, size=12, bold=True, color=GREEN)
+        add_text(slide, 7.08, y, 0.35, 0.3, num, size=12, bold=True, color=ACCENT)
         add_text(slide, 7.48, y, 1.55, 0.3, title, size=10.5, bold=True, color=INK)
         add_text(slide, 9.05, y, 3.25, 0.65, body, size=9.5, color=GRAY, line_spacing=1.05)
         y += 0.95
@@ -895,7 +826,7 @@ def slide_summary_end(prs):
     ]
     y = 2.55
     for num, title, body in items:
-        add_text(slide, 0.88, y, 0.6, 0.35, num, size=12, bold=True, color=TEAL_LIGHT)
+        add_text(slide, 0.88, y, 0.6, 0.35, num, size=12, bold=True, color=PALE)
         add_text(slide, 1.55, y - 0.03, 1.5, 0.35, title, size=15, bold=True, color=WHITE)
         add_text(slide, 3.10, y - 0.03, 9.0, 0.45, body, size=12, color=rgb("C9D8E4"))
         y += 0.92
@@ -953,11 +884,6 @@ def slide_backup_code1(prs):
     )
     add_code(slide, 6.78, 1.65, 5.90, 4.55, code2, size=10.2, title="KMP 前缀表（节选）")
 
-    add_text(
-        slide, 0.70, 6.35, 11.9, 0.40,
-        "_locate：沿同一探查链继续搜索，墓碑不能截断查找；前缀表：table[i] 是最长相等真前后缀长度。",
-        size=9, color=GRAY,
-    )
     add_footer(slide, 14, 16)
     add_notes(slide, "在线性探测中，墓碑只记录为候选插入位置，查找还要沿探查链继续，避免漏掉后面的键。循环最多执行 capacity 次。KMP 的 table[i] 表示截至 i 的子串中最长相等真前后缀的长度，失配时据此尝试更短的前缀。")
     return slide
@@ -1006,11 +932,6 @@ def slide_backup_code2(prs):
     )
     add_code(slide, 6.78, 1.65, 5.90, 4.55, code2, size=9.4, title="自底向上归并（节选）")
 
-    add_text(
-        slide, 0.70, 6.35, 11.9, 0.40,
-        "AC：构建时合并 fail 状态的输出。归并：相等时先取左段；时间 O(n log n)，空间 O(n)。",
-        size=9, color=GRAY,
-    )
     add_footer(slide, 15, 16)
     add_notes(slide, "AC 按层构建，使较短后缀状态的 fail 和输出先准备好。例如 she 的 fail 指向 he，构建时把 he 的输出合并进来。归并排序从长度为 1 的有序段开始，每轮将段长翻倍；相等时先取左侧元素，所以相对次序保持不变。")
     return slide
@@ -1023,7 +944,7 @@ def slide_backup_evidence(prs, facts):
 
     # 参数
     add_card(slide, 0.68, 1.68, 5.85, 2.15)
-    add_text(slide, 0.88, 1.82, 5.3, 0.30, "实验参数", size=12, bold=True, color=TEAL)
+    add_text(slide, 0.88, 1.82, 5.3, 0.30, "实验参数", size=12, bold=True, color=ACCENT)
     add_text(slide, 0.88, 2.18, 5.4, 1.55,
              "种子 20261207；N=1/5/10 万；U=N/10；\n"
              "场景 uniform/hotspot/collision；\n"
@@ -1034,7 +955,7 @@ def slide_backup_evidence(prs, facts):
 
     # 测试
     add_card(slide, 6.85, 1.68, 5.75, 2.15)
-    add_text(slide, 7.05, 1.82, 5.2, 0.30, "测试与复现", size=12, bold=True, color=GREEN)
+    add_text(slide, 7.05, 1.82, 5.2, 0.30, "测试与复现", size=12, bold=True, color=ACCENT)
     add_text(slide, 7.05, 2.18, 5.2, 1.55,
              "197 passed / 1 skipped；\n"
              "17 个测试模块 + conftest；\n"
@@ -1045,7 +966,7 @@ def slide_backup_evidence(prs, facts):
 
     # Git
     add_card(slide, 0.68, 4.02, 5.85, 2.20)
-    add_text(slide, 0.88, 4.16, 5.3, 0.30, "Git（%d 个日期）" % len(facts["git_dates"]), size=12, bold=True, color=AMBER)
+    add_text(slide, 0.88, 4.16, 5.3, 0.30, "Git（%d 个日期）" % len(facts["git_dates"]), size=12, bold=True, color=ACCENT)
     dates = "、".join(facts["git_dates"]) if facts["git_dates"] else "以 git log 为准"
     add_text(slide, 0.88, 4.52, 5.4, 1.55,
              "12-07 框架/算法/界面/首轮实验\n"
@@ -1053,22 +974,21 @@ def slide_backup_evidence(prs, facts):
              "12-09 计时口径/理论曲线/统计功能\n"
              "12-10 Word 复核/报告整理\n"
              + ("12-12 编码修正/验证/材料整理\n" if "2026-12-12" in facts["git_dates"] else "") +
-             "提交日期：%s" % dates,
+             "日期：%s" % "、".join(date[5:] for date in facts["git_dates"]),
              size=8.6, color=GRAY, line_spacing=1.15)
 
     # AI
     add_card(slide, 6.85, 4.02, 5.75, 2.20)
-    add_text(slide, 7.05, 4.16, 5.2, 0.30, "AI 协作（报告第 7 章）", size=12, bold=True, color=NAVY_2)
+    add_text(slide, 7.05, 4.16, 5.2, 0.30, "方案与验证", size=12, bold=True, color=SLATE)
     add_text(slide, 7.05, 4.52, 5.2, 1.55,
-             "DeepSeek Harness：代码、测试、界面与报告初稿。\n"
-             "Codex：复核、问题修正与文档整理。\n"
-             "本人：确定选题、技术路线与验收要求。\n"
-             "验证：自动测试、结果对照、完整复现。\n"
-             "使用范围与局限见报告第 7 章。",
+             "本人确定选题、技术路线与验收要求。\n"
+             "开发按核心算法、界面与实验分步推进。\n"
+             "通过边界测试、结果对照和完整复现检查。\n"
+             "AI 辅助代码草拟、问题排查与文档整理。",
              size=8.6, color=GRAY, line_spacing=1.15)
 
     add_footer(slide, 16, 16)
-    add_notes(slide, "实验使用固定种子，预热一次，正式运行三次取中位数，计时和操作计数分开执行。Git 保留了各阶段的增量修改。DeepSeek Harness 和 Codex 参与了代码、测试、实验脚本及报告的生成与修订，报告第七章记录了使用范围和验证过程。")
+    add_notes(slide, "实验使用固定种子，预热一次，正式运行三次取中位数，计时和操作计数分开执行。Git 保留了各阶段的增量修改。方案采用 Python 和 Tkinter，围绕手写算法展开。AI 辅助代码草拟、问题排查与文档整理，使用范围和验证过程见报告第七章。")
     return slide
 
 

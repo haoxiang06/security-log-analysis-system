@@ -133,7 +133,7 @@ def insert_caption(anchor, document, text, size=10.5):
     return paragraph
 
 
-def insert_code_block(anchor, document, code, size=7.5):
+def insert_code_block(anchor, document, code, size=8.5):
     """插入等宽字体的代码块，保留换行与缩进，行距紧凑。"""
     paragraph = document.add_paragraph()
     anchor._p.addprevious(paragraph._p)
@@ -149,7 +149,7 @@ def insert_code_block(anchor, document, code, size=7.5):
         if index > 0:
             previous.add_break()
         previous = paragraph.add_run(line)
-        set_run_font(previous, size=size, cn="宋体", en="Courier New")
+        set_run_font(previous, size=size, cn="宋体", en="Consolas")
     return paragraph
 
 

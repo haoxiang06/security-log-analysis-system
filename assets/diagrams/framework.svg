@@ -1,0 +1,103 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="504pt" height="276pt" viewBox="0 0 504 276" version="1.1">
+ <metadata>
+  <rdf:RDF>
+   <ns2:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <ns2:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </ns2:Agent>
+    </dc:creator>
+   </ns2:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 276  L 504 276  L 504 0  L 0 0  z " style="fill: #ffffff" />
+  </g>
+  <g id="axes_1">
+   <g id="node-ui"><g id="ui-0">
+    <path d="M 15 10  L 313 10  Q 316 10 316 13  L 316 57  Q 316 60 313 60  L 15 60  Q 12 60 12 57  L 12 13  Q 12 10 15 10  z " clip-path="url(#p60aa8cdbdd)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="ui-1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="164" y="29.753906" transform="rotate(-0 164 29.753906)">图形界面</text>
+   </g>
+   <g id="ui-2">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="164" y="48.478516" transform="rotate(-0 164 48.478516)">日志管理 · 索引查询 · 检索 · 统计 · 实验</text>
+   </g>
+   </g><g id="node-scripts"><g id="scripts-0">
+    <path d="M 335 10  L 489 10  Q 492 10 492 13  L 492 57  Q 492 60 489 60  L 335 60  Q 332 60 332 57  L 332 13  Q 332 10 335 10  z " clip-path="url(#p60aa8cdbdd)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="scripts-1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="412" y="29.753906" transform="rotate(-0 412 29.753906)">命令行脚本</text>
+   </g>
+   <g id="scripts-2">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="412" y="48.478516" transform="rotate(-0 412 48.478516)">数据生成 · 实验 · 绘图</text>
+   </g>
+   </g><g id="patch_2">
+    <path d="M 164 62.499634  Q 164 74.501179 164 85.216986  " clip-path="url(#p60aa8cdbdd)" style="fill: none; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+    <path d="M 165.8 81.616986  L 164 85.216986  L 162.2 81.616986  z " clip-path="url(#p60aa8cdbdd)" style="fill: #355c7d; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+   </g>
+   <g id="patch_3">
+    <path d="M 412 62.499634  Q 412 74.501179 412 85.216986  " clip-path="url(#p60aa8cdbdd)" style="fill: none; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+    <path d="M 413.8 81.616986  L 412 85.216986  L 410.2 81.616986  z " clip-path="url(#p60aa8cdbdd)" style="fill: #355c7d; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+   </g>
+   <g id="node-core"><g id="core-0">
+    <path d="M 15 88  L 489 88  Q 492 88 492 91  L 492 197  Q 492 200 489 200  L 15 200  Q 12 200 12 197  L 12 91  Q 12 88 15 88  z " clip-path="url(#p60aa8cdbdd)" style="fill: #ffffff; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="node-index"><g id="index-0">
+    <path d="M 27 118  L 165 118  Q 168 118 168 121  L 168 183  Q 168 186 165 186  L 27 186  Q 24 186 24 183  L 24 121  Q 24 118 27 118  z " clip-path="url(#p60aa8cdbdd)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="index-1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="96" y="137.753906" transform="rotate(-0 96 137.753906)">日志与索引</text>
+   </g>
+   <g id="index-2">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; fill: #62778a" transform="translate(53.200078 158.758188)">LogStore · LogIndex</text>
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; fill: #62778a" transform="translate(59.914219 172.198844)">线性探测 / 链地址</text>
+   </g>
+   </g><g id="node-search"><g id="search-0">
+    <path d="M 183 118  L 321 118  Q 324 118 324 121  L 324 183  Q 324 186 321 186  L 183 186  Q 180 186 180 183  L 180 121  Q 180 118 183 118  z " clip-path="url(#p60aa8cdbdd)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="search-1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="252" y="137.753906" transform="rotate(-0 252 137.753906)">内容检索</text>
+   </g>
+   <g id="search-2">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; fill: #62778a" transform="translate(232.192969 158.784203)">BF / KMP</text>
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; fill: #62778a" transform="translate(217.553906 172.172828)">AC 多关键词匹配</text>
+   </g>
+   </g><g id="node-stats"><g id="stats-0">
+    <path d="M 339 118  L 477 118  Q 480 118 480 121  L 480 183  Q 480 186 477 186  L 339 186  Q 336 186 336 183  L 336 121  Q 336 118 339 118  z " clip-path="url(#p60aa8cdbdd)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="stats-1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="408" y="137.753906" transform="rotate(-0 408 137.753906)">统计与筛查</text>
+   </g>
+   <g id="stats-2">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; fill: #62778a" transform="translate(385.414219 158.784203)">频次 / 阈值</text>
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; fill: #62778a" transform="translate(390 172.172828)">归并排序</text>
+   </g>
+   </g><g id="patch_4">
+    <path d="M 252 202.498413  Q 252 213.499003 252 223.213854  " clip-path="url(#p60aa8cdbdd)" style="fill: none; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+    <path d="M 253.8 219.613854  L 252 223.213854  L 250.2 219.613854  z " clip-path="url(#p60aa8cdbdd)" style="fill: #355c7d; stroke: #355c7d; stroke-width: 1.15; stroke-linecap: round" />
+   </g>
+   <g id="node-data"><g id="data-0">
+    <path d="M 15 226  L 489 226  Q 492 226 492 229  L 492 261  Q 492 264 489 264  L 15 264  Q 12 264 12 261  L 12 229  Q 12 226 15 226  z " clip-path="url(#p60aa8cdbdd)" style="fill: #e9f0f5; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   <g id="data-1">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="252" y="247.753906" transform="rotate(-0 252 247.753906)">日志记录与索引     /     CSV 数据与实验结果</text>
+   </g>
+  </g><g id="text_1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="252" y="103.753906" transform="rotate(-0 252 103.753906)">共用核心模块</text>
+   </g>
+   </g>
+ </g>
+ <defs>
+  <clipPath id="p60aa8cdbdd">
+   <rect x="0" y="0" width="504" height="276" />
+  </clipPath>
+ </defs>
+</svg>

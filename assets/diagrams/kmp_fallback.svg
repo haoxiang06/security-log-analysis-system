@@ -1,0 +1,265 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="504pt" height="250pt" viewBox="0 0 504 250" version="1.1">
+ <metadata>
+  <rdf:RDF>
+   <ns2:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <ns2:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </ns2:Agent>
+    </dc:creator>
+   </ns2:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 250  L 504 250  L 504 0  L 0 0  z " style="fill: #ffffff" />
+  </g>
+  <g id="axes_1">
+   <g id="node-pattern-0"><g id="pattern-0-0">
+    <path d="M 132 53  L 148 53  Q 151 53 151 56  L 151 72  Q 151 75 148 75  L 132 75  Q 129 75 129 72  L 129 56  Q 129 53 132 53  z " clip-path="url(#p2576f5d6d7)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="node-pattern-1"><g id="pattern-1-0">
+    <path d="M 159 53  L 175 53  Q 178 53 178 56  L 178 72  Q 178 75 175 75  L 159 75  Q 156 75 156 72  L 156 56  Q 156 53 159 53  z " clip-path="url(#p2576f5d6d7)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="node-pattern-2"><g id="pattern-2-0">
+    <path d="M 186 53  L 202 53  Q 205 53 205 56  L 205 72  Q 205 75 202 75  L 186 75  Q 183 75 183 72  L 183 56  Q 183 53 186 53  z " clip-path="url(#p2576f5d6d7)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="node-pattern-3"><g id="pattern-3-0">
+    <path d="M 213 53  L 229 53  Q 232 53 232 56  L 232 72  Q 232 75 229 75  L 213 75  Q 210 75 210 72  L 210 56  Q 210 53 213 53  z " clip-path="url(#p2576f5d6d7)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="node-pattern-4"><g id="pattern-4-0">
+    <path d="M 240 53  L 256 53  Q 259 53 259 56  L 259 72  Q 259 75 256 75  L 240 75  Q 237 75 237 72  L 237 56  Q 237 53 240 53  z " clip-path="url(#p2576f5d6d7)" style="fill: #e9f0f5; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="node-pattern-5"><g id="pattern-5-0">
+    <path d="M 267 53  L 283 53  Q 286 53 286 56  L 286 72  Q 286 75 283 75  L 267 75  Q 264 75 264 72  L 264 56  Q 264 53 267 53  z " clip-path="url(#p2576f5d6d7)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="node-pattern-6"><g id="pattern-6-0">
+    <path d="M 294 53  L 310 53  Q 313 53 313 56  L 313 72  Q 313 75 310 75  L 294 75  Q 291 75 291 72  L 291 56  Q 291 53 294 53  z " clip-path="url(#p2576f5d6d7)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="node-prefix-0"><g id="prefix-0-0">
+    <path d="M 132 79  L 148 79  Q 151 79 151 82  L 151 98  Q 151 101 148 101  L 132 101  Q 129 101 129 98  L 129 82  Q 129 79 132 79  z " clip-path="url(#p2576f5d6d7)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="node-prefix-1"><g id="prefix-1-0">
+    <path d="M 159 79  L 175 79  Q 178 79 178 82  L 178 98  Q 178 101 175 101  L 159 101  Q 156 101 156 98  L 156 82  Q 156 79 159 79  z " clip-path="url(#p2576f5d6d7)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="node-prefix-2"><g id="prefix-2-0">
+    <path d="M 186 79  L 202 79  Q 205 79 205 82  L 205 98  Q 205 101 202 101  L 186 101  Q 183 101 183 98  L 183 82  Q 183 79 186 79  z " clip-path="url(#p2576f5d6d7)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="node-prefix-3"><g id="prefix-3-0">
+    <path d="M 213 79  L 229 79  Q 232 79 232 82  L 232 98  Q 232 101 229 101  L 213 101  Q 210 101 210 98  L 210 82  Q 210 79 213 79  z " clip-path="url(#p2576f5d6d7)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="node-prefix-4"><g id="prefix-4-0">
+    <path d="M 240 79  L 256 79  Q 259 79 259 82  L 259 98  Q 259 101 256 101  L 240 101  Q 237 101 237 98  L 237 82  Q 237 79 240 79  z " clip-path="url(#p2576f5d6d7)" style="fill: #e9f0f5; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="node-prefix-5"><g id="prefix-5-0">
+    <path d="M 267 79  L 283 79  Q 286 79 286 82  L 286 98  Q 286 101 283 101  L 267 101  Q 264 101 264 98  L 264 82  Q 264 79 267 79  z " clip-path="url(#p2576f5d6d7)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="node-prefix-6"><g id="prefix-6-0">
+    <path d="M 294 79  L 310 79  Q 313 79 313 82  L 313 98  Q 313 101 310 101  L 294 101  Q 291 101 291 98  L 291 82  Q 291 79 294 79  z " clip-path="url(#p2576f5d6d7)" style="fill: #f6f8fa; stroke: #c2ced8; stroke-width: 0.8; stroke-linejoin: miter" />
+   </g>
+   </g><g id="text_1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #213547" x="12" y="17.753906" transform="rotate(-0 12 17.753906)">模式串与前缀表</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #62778a" x="12" y="43.478516" transform="rotate(-0 12 43.478516)">字符下标</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="140" y="43.753906" transform="rotate(-0 140 43.753906)">0</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="167" y="43.753906" transform="rotate(-0 167 43.753906)">1</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="194" y="43.753906" transform="rotate(-0 194 43.753906)">2</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="221" y="43.753906" transform="rotate(-0 221 43.753906)">3</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="248" y="43.753906" transform="rotate(-0 248 43.753906)">4</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="275" y="43.753906" transform="rotate(-0 275 43.753906)">5</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="302" y="43.753906" transform="rotate(-0 302 43.753906)">6</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #62778a" x="12" y="66.478516" transform="rotate(-0 12 66.478516)">pattern</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="140" y="66.753906" transform="rotate(-0 140 66.753906)">a</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="167" y="66.753906" transform="rotate(-0 167 66.753906)">b</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="194" y="66.753906" transform="rotate(-0 194 66.753906)">a</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="221" y="66.753906" transform="rotate(-0 221 66.753906)">b</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="248" y="66.753906" transform="rotate(-0 248 66.753906)">a</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="275" y="66.753906" transform="rotate(-0 275 66.753906)">c</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="302" y="66.753906" transform="rotate(-0 302 66.753906)">a</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #62778a" x="12" y="92.53125" transform="rotate(-0 12 92.53125)">prefix</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="140" y="92.753906" transform="rotate(-0 140 92.753906)">0</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="167" y="92.753906" transform="rotate(-0 167 92.753906)">0</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="194" y="92.753906" transform="rotate(-0 194 92.753906)">1</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="221" y="92.753906" transform="rotate(-0 221 92.753906)">2</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="248" y="92.753906" transform="rotate(-0 248 92.753906)">3</text>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="275" y="92.753906" transform="rotate(-0 275 92.753906)">0</text>
+   </g>
+   <g id="text_25">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="302" y="92.753906" transform="rotate(-0 302 92.753906)">1</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #213547" x="12" y="125.753906" transform="rotate(-0 12 125.753906)">失配前</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="140" y="124.753906" transform="rotate(-0 140 124.753906)">a</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="167" y="124.753906" transform="rotate(-0 167 124.753906)">b</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="194" y="124.753906" transform="rotate(-0 194 124.753906)">a</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="221" y="124.753906" transform="rotate(-0 221 124.753906)">b</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="248" y="124.753906" transform="rotate(-0 248 124.753906)">a</text>
+   </g>
+   <g id="text_32">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #355c7d" x="275" y="124.753906" transform="rotate(-0 275 124.753906)">b</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="302" y="124.753906" transform="rotate(-0 302 124.753906)">a</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="329" y="124.753906" transform="rotate(-0 329 124.753906)">c</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="356" y="124.753906" transform="rotate(-0 356 124.753906)">a</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="383" y="124.753906" transform="rotate(-0 383 124.753906)">b</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="410" y="124.753906" transform="rotate(-0 410 124.753906)">a</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="140" y="147.753906" transform="rotate(-0 140 147.753906)">a</text>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="167" y="147.753906" transform="rotate(-0 167 147.753906)">b</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="194" y="147.753906" transform="rotate(-0 194 147.753906)">a</text>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="221" y="147.753906" transform="rotate(-0 221 147.753906)">b</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="248" y="147.753906" transform="rotate(-0 248 147.753906)">a</text>
+   </g>
+   <g id="text_43">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #355c7d" x="275" y="147.753906" transform="rotate(-0 275 147.753906)">c</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #62778a" x="302" y="147.753906" transform="rotate(-0 302 147.753906)">a</text>
+   </g>
+   <g id="text_45">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: start; fill: #213547" x="12" y="174.753906" transform="rotate(-0 12 174.753906)">回退后</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="140" y="174.753906" transform="rotate(-0 140 174.753906)">a</text>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="167" y="174.753906" transform="rotate(-0 167 174.753906)">b</text>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="194" y="174.753906" transform="rotate(-0 194 174.753906)">a</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="221" y="174.753906" transform="rotate(-0 221 174.753906)">b</text>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="248" y="174.753906" transform="rotate(-0 248 174.753906)">a</text>
+   </g>
+   <g id="text_51">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #355c7d" x="275" y="174.753906" transform="rotate(-0 275 174.753906)">b</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="302" y="174.753906" transform="rotate(-0 302 174.753906)">a</text>
+   </g>
+   <g id="text_53">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="329" y="174.753906" transform="rotate(-0 329 174.753906)">c</text>
+   </g>
+   <g id="text_54">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="356" y="174.753906" transform="rotate(-0 356 174.753906)">a</text>
+   </g>
+   <g id="text_55">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="383" y="174.753906" transform="rotate(-0 383 174.753906)">b</text>
+   </g>
+   <g id="text_56">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #213547" x="410" y="174.753906" transform="rotate(-0 410 174.753906)">a</text>
+   </g>
+   <g id="text_57">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #355c7d" x="194" y="197.753906" transform="rotate(-0 194 197.753906)">a</text>
+   </g>
+   <g id="text_58">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #355c7d" x="221" y="197.753906" transform="rotate(-0 221 197.753906)">b</text>
+   </g>
+   <g id="text_59">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #355c7d" x="248" y="197.753906" transform="rotate(-0 248 197.753906)">a</text>
+   </g>
+   <g id="text_60">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #355c7d" x="275" y="197.753906" transform="rotate(-0 275 197.753906)">b</text>
+   </g>
+   <g id="text_61">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #355c7d" x="302" y="197.753906" transform="rotate(-0 302 197.753906)">a</text>
+   </g>
+   <g id="text_62">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #355c7d" x="329" y="197.753906" transform="rotate(-0 329 197.753906)">c</text>
+   </g>
+   <g id="text_63">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #355c7d" x="356" y="197.753906" transform="rotate(-0 356 197.753906)">a</text>
+   </g>
+   <g id="text_64">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #355c7d" x="252" y="233.96875" transform="rotate(-0 252 233.96875)">已匹配长度 5 → prefix[4] = 3；文本仍停在下标 5</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p2576f5d6d7">
+   <rect x="0" y="0" width="504" height="250" />
+  </clipPath>
+ </defs>
+</svg>

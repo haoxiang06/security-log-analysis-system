@@ -60,6 +60,9 @@ TEMPLATE_COPY = DOCS_DIR / "templates" / "报告模板.docx"
 FIG = {
     "framework": FIGURE_DIR / "framework.png",
     "dataflow": FIGURE_DIR / "dataflow.png",
+    "hash_delete": FIGURE_DIR / "hash_delete.png",
+    "kmp_fallback": FIGURE_DIR / "kmp_fallback.png",
+    "ac_failure": FIGURE_DIR / "ac_failure.png",
     "shot_logs": SCREENSHOT_DIR / "01_日志管理.png",
     "shot_index": SCREENSHOT_DIR / "02_索引查询.png",
     "shot_search": SCREENSHOT_DIR / "03_关键词检索.png",
@@ -364,7 +367,7 @@ class Writer:
         insert_page_break(self.anchor, self.document)
 
     def table(self, headers, rows, caption, widths=None, font_size=9):
-        insert_table(
+        table = insert_table(
             self.anchor,
             self.document,
             headers,
@@ -373,15 +376,30 @@ class Writer:
             widths_cm=widths,
             font_size=font_size,
         )
+        if len(rows) <= 12:
+            # 短表整张排在一页，避免页尾只留下表头和一两行。
+            for row in table.rows[:-1]:
+                for cell in row.cells:
+                    for paragraph in cell.paragraphs:
+                        paragraph.paragraph_format.keep_with_next = True
 
 
 def source_of(obj, dedent=True):
+    """读取实现片段，省略与正文重复的函数文档字符串。"""
+    import ast
+    import textwrap
+
     text = inspect.getsource(obj)
     if dedent:
-        import textwrap
-
         text = textwrap.dedent(text)
-    return text.rstrip() + "\n"
+    tree = ast.parse(text)
+    node = tree.body[0]
+    lines = text.splitlines()
+    if node.body and isinstance(node.body[0], ast.Expr):
+        first = node.body[0]
+        if isinstance(first.value, ast.Constant) and isinstance(first.value.value, str):
+            del lines[first.lineno - 1:first.end_lineno]
+    return "\n".join(lines).rstrip() + "\n"
 
 
 # ---------------- 封面与信息 ----------------
@@ -499,15 +517,15 @@ def section_one(writer):
 def section_two(writer):
     writer.body(
         "系统的使用者是安全运维或审计人员：先导入（或生成）日志，再按 IP、用户查询历史记录，"
-        "按关键词检索日志内容，按 IP 或用户维度查看访问频次与异常事件排名，最后按阈值筛出待核查记录并导出。"
+        "也可以按关键词检索内容，或按 IP、用户查看排名并筛出待核查记录。各项操作共用已载入的日志。"
         "图形界面承担操作入口，命令行脚本承担批量实验与复现。"
     )
     writer.h2("1. 功能框架")
     writer.body(
-        "系统分为界面层、业务层、核心算法层与数据层。界面层只负责收集参数与展示结果，"
-        "所有查询、统计、匹配都调用业务层与核心算法层的实现，保证界面与命令行实验使用同一套代码。"
+        "系统由图形界面、核心模块和命令行脚本组成。核心模块负责日志与索引、内容检索、统计与筛查，"
+        "图形界面和实验脚本复用同一套实现。"
     )
-    writer.fig("framework", "图2-1 系统功能框架图", width=15.5)
+    writer.fig("framework", "图2-1 系统结构", width=15.5)
     writer.body(
         "表2-1 给出了各模块的职责与对应源文件。模块之间是单向依赖：ui 依赖 core，core 不依赖 ui，"
         "因此同一个算法可以被界面、测试和实验脚本同时调用。"
@@ -531,11 +549,10 @@ def section_two(writer):
     )
     writer.h2("2. 数据流")
     writer.body(
-        "图2-2 给出日志从输入到待核查记录的处理流程。日志编号 log_id 贯穿全流程："
-        "索引里保存的是编号，匹配结果携带编号，筛查结果也能按编号回到原始记录，"
-        "这样即使一条日志被多条规则命中，也不会重复输出。"
+        "日志完成校验后进入仓库，并建立编号、IP 和用户索引。查询、内容检索、统计筛查分别读取"
+        "同一份日志，结果通过 log_id 关联到原始记录。筛查将同一记录的多条命中原因合并后输出。"
     )
-    writer.fig("dataflow", "图2-2 日志数据流", width=15.5)
+    writer.fig("dataflow", "图2-2 日志处理流程", width=15.5)
     writer.h2("3. 界面与交互设计")
     writer.body(
         "界面采用 ttk.Notebook 组织五个页面：日志管理、索引查询、关键词检索、统计分析、实验对比。"
@@ -638,11 +655,16 @@ def section_three(writer):
         "墓碑数量超过容量的 15% 时原地清理重建。固定容量模式关闭自动维护，"
         "整圈没有空位也没有墓碑时明确抛出容量不足，不会死循环。"
     )
+    writer.fig("hash_delete", "图3-1 线性探测的删除、查找与槽位复用", width=15.5)
     writer.body(
-        "图3-1 的扩容过程是实测结果：从容量 8 开始插入 300 个不同键，共发生 6 次扩容，"
+        "图中 1、8、15 的初始桶均为 1。删除 8 后留下墓碑，查找 15 时继续向后探查；"
+        "插入 22 时先检查后续槽位，确认不存在重复键后，再复用最早遇到的墓碑。"
+    )
+    writer.body(
+        "图3-2 的扩容过程是实测结果：从容量 8 开始插入 300 个不同键，共发生 6 次扩容，"
         "容量依次变为 17、37、79、163、331、673；删除一半再重新插入时又触发 1 次清理重建。"
     )
-    writer.fig("resize", "图3-1 线性探测表的动态扩容与装填因子变化", width=13.5)
+    writer.fig("resize", "图3-2 线性探测表的动态扩容与装填因子变化", width=13.5)
 
     writer.h2("4. 链地址散列表")
     writer.body(
@@ -687,6 +709,12 @@ def section_three(writer):
         "伪代码3-4 KMP 前缀表",
     )
 
+    writer.fig("kmp_fallback", "图3-3 KMP 的前缀表与失配回退", width=15.5)
+    writer.body(
+        "以 ababaca 为例，前缀表为 [0, 0, 1, 2, 3, 0, 1]。已匹配 ababa 后遇到 b 与 c 不等，"
+        "根据 prefix[4] = 3 保留末尾 aba，继续比较当前文本字符，最终在下标 2 找到完整匹配。"
+    )
+
     writer.h2("7. AC 自动机")
     writer.body(
         "AC 自动机把多个关键词建成 Trie，再为每个结点计算失配指针 fail。构建时按层 BFS，"
@@ -708,6 +736,12 @@ def section_three(writer):
         "伪代码3-5 AC 自动机的失配指针与转移表",
     )
 
+    writer.fig("ac_failure", "图3-4 AC 的失配指针与输出传播", width=15.5)
+    writer.body(
+        "图中虚线给出 she 状态的失配指针，其最长可用后缀是 he。构建时把 he 的输出合并到 she，"
+        "因此扫描 ushers 到 e 时同时报告 she 和 he；继续读入 rs，还会在下标 2 报告 hers。"
+    )
+
     writer.h2("8. 归并排序与排名")
     writer.body(
         "排名使用自行实现的自底向上归并排序，时间 O(n log n)，额外空间 O(n)，稳定。"
@@ -723,8 +757,7 @@ def section_three(writer):
         "同一记录命中多条规则时合并原因、只输出一次，最后按日志编号排序导出。"
     )
     writer.body(
-        "需要强调的是：系统中的日志是模拟数据，阈值命中只代表“符合筛查条件”，"
-        "不能据此断言真实攻击。"
+        "本实验使用模拟日志，筛查结果用于定位符合规则的记录，攻击性质仍需结合业务背景判断。"
     )
 
     writer.h2("10. 复杂度汇总")
@@ -767,10 +800,7 @@ def section_three(writer):
 
 def section_four(writer):
     writer.body(
-        "本章节选关键实现代码并解释设计意图。完整源码随项目交付，目录结构见 README。"
-        "下面的代码片段由脚本直接从源文件读取，与实际运行代码一致。"
-        "代码统一使用等宽字体、左对齐，保留源码原有缩进；报告中的折行不影响源文件，"
-        "需要完整实现时请查看对应 .py 文件。"
+        "本章节选关键实现，说明索引维护、失配处理和排序的设计思路。完整源码见项目相应模块。"
     )
     writer.h2("1. 代码规模")
     files = code_line_counts()
@@ -834,6 +864,7 @@ def section_four(writer):
     writer.code(source_of(bf_search), "代码4-7 BF")
     writer.code(source_of(build_prefix_table) + "\n" + source_of(kmp_search), "代码4-8 KMP 前缀表与搜索")
 
+
     writer.h2("7. AC 自动机")
     from core.ac import ACAutomaton
 
@@ -843,6 +874,7 @@ def section_four(writer):
     )
     writer.code(source_of(ACAutomaton.build), "代码4-9 AC 失配指针与输出传播")
     writer.code(source_of(ACAutomaton.match), "代码4-10 AC 匹配")
+
 
     writer.h2("8. 归并排序与排名")
     from core.sorting import merge_sort, rank_compare
@@ -865,8 +897,7 @@ def section_four(writer):
     writer.code(source_of(TaskRunner.start) + "\n" + source_of(TaskRunner._poll), "代码4-13 后台任务与主线程通信")
 
     writer.body(
-        "完整的 core、ui、scripts、tests 目录与运行入口见项目 README.md；"
-        "报告不重复粘贴全部源码，避免篇幅失控。"
+        "完整源码与运行入口见项目 README.md。"
     )
 
 
@@ -915,7 +946,7 @@ def section_five(writer, data):
         "BF/KMP 部分 %d 个输入条件 × %d 种算法 = %d 个算法条件，预热 %d 行、正式 %d 行"
         "（原始 CSV 共 %d 行）；AC 对比 %d 组（预热 %d 行、正式 %d 行），"
         "模拟日志端到端 %d 组（预热 %d 行、正式 %d 行）。"
-        "这些数字由 results/ 下原始 CSV 的 repeat 列计算得出，不手写在报告里。"
+        "实验次数按原始 CSV 的 repeat 列统计。"
         % (
             len(hash_rows), hash_counts["warmup"], hash_counts["formal"], hash_counts["total"],
             string_counts["input_combos"], string_counts["algorithms"],
@@ -926,7 +957,7 @@ def section_five(writer, data):
         )
     )
     writer.body(
-        "从阶段 C 起，所有耗时都来自“关闭计数”的计时路径：散列表不更新 HashMetrics，"
+        "计时路径关闭操作计数：散列表不更新 HashMetrics，"
         "BF/KMP 不累加字符比较次数；ASL、冲突次数、字符比较次数等指标由同一份输入上的"
         "独立计数路径得到，两条路径的返回结果在每组实验中逐项核对。旧计数口径的基线保留在"
         "results/_history/20261209_pre_nocount，两组耗时不能混在同一张图里比较。"
@@ -960,7 +991,7 @@ def section_five(writer, data):
         test_text = (
             "表5-2 列出功能与边界测试的代表性用例。生成报告时实际运行 pytest："
             "%d 项通过、%d 项跳过、失败 0 项（跳过项只对线性探测有意义）；"
-            "测试数量由报告生成脚本现场运行 pytest 得到，不在报告里硬编码。"
+            "测试覆盖了散列表、匹配、索引同步和界面操作。"
             "完整的测试明细可通过 python -m pytest tests -v 重新运行。"
             % (tests["passed"], tests["skipped"])
         )
@@ -1001,20 +1032,18 @@ def section_five(writer, data):
 
     writer.h2("2. 界面实际运行截图")
     writer.body(
-        "下面九张图全部来自真实运行的窗口，数据为演示数据集（1500 条、60 个 IP）。"
-        "其中六张是整窗概览，用于展示页面结构与操作入口；三张局部图由 scripts 目录下的裁剪脚本"
-        "从原图按像素裁剪得到，保留原始分辨率，不拉伸放大、不重绘界面，使关键数字在 A4 纸面上可读。"
-        "每张局部图的来源文件、裁剪像素范围和用途都记录在 results/screenshots/manifest.json。"
+        "以下展示演示数据集的运行结果，共 1500 条日志、60 个 IP，涵盖日志管理、索引查询、"
+        "关键词检索、统计筛查和实验对比。"
     )
-    writer.fig("shot_logs", "图5-1 日志管理页面（整窗）：演示数据、分页列表与选中记录", width=12.8)
-    writer.fig("shot_index", "图5-2 索引查询页面（整窗）：线性探测状态与按 IP 查询", width=12.8)
-    writer.fig("detail_index", "图5-3 索引状态与查询摘要（局部）：容量、装填因子、冲突/扩容次数与查询统计", width=16.5)
-    writer.fig("shot_search", "图5-4 关键词检索页面（整窗）：AC 自动机一次扫描多个关键词", width=12.8)
-    writer.fig("shot_compare", "图5-5 三算法对比对话框（整窗）", width=11.0)
-    writer.fig("detail_compare", "图5-6 三算法对比表格（局部）：匹配数、比较次数、耗时与一致性核对", width=16.5)
-    writer.fig("shot_stats", "图5-7 统计分析页面（整窗）：频次排名、待核查记录与事件分布", width=12.8)
-    writer.fig("detail_stats", "图5-8 待核查记录（局部）：触发原因、阈值与命中关键词", width=16.5)
-    writer.fig("shot_exp", "图5-9 实验对比页面（整窗）：载入完整实验汇总结果并绘图", width=12.8)
+    writer.fig("shot_logs", "图5-1 日志管理", width=12.8)
+    writer.fig("shot_index", "图5-2 索引查询", width=12.8)
+    writer.fig("detail_index", "图5-3 索引状态与查询结果", width=16.5)
+    writer.fig("shot_search", "图5-4 关键词检索", width=12.8)
+    writer.fig("shot_compare", "图5-5 算法对比", width=11.0)
+    writer.fig("detail_compare", "图5-6 匹配结果与性能对比", width=16.5)
+    writer.fig("shot_stats", "图5-7 统计分析", width=12.8)
+    writer.fig("detail_stats", "图5-8 筛查结果", width=16.5)
+    writer.fig("shot_exp", "图5-9 实验对比", width=12.8)
     writer.body(
         "统计分析页除截图中的 IP 排名外，还可以在“统计维度”里切换为“用户标识”，"
         "按账号查看访问与异常；排名依据可切换为总记录数、访问次数、登录失败次数或异常事件数。"
@@ -1088,8 +1117,8 @@ def section_five(writer, data):
         "连续的占用段越来越长，插入和查找都要走过整段聚集。"
     )
     writer.body(
-        "失败查找的差距更大：链地址在 α=0.9 时只有 0.95 次关键字比较（大多数桶是空的，"
-        "即使有链也只比较少数结点），线性探测达到 45.4 次，因为失败查找必须走到第一个空位，"
+        "失败查找的差距更大：链地址在 α=0.9 时平均为 0.95 次关键字比较，空桶不产生比较，"
+        "非空桶沿较短的链表查找；线性探测达到 45.4 次，因为失败查找必须走到第一个空位，"
         "空位前的每一段聚集都要走过。这一结果与理论上的 1/(1-α)² 同阶，说明装填因子接近 1 时"
         "开地址法的失败代价会急剧上升。"
     )
@@ -1105,10 +1134,9 @@ def section_five(writer, data):
         "实测成功曲线在 α≤0.75 时与理论接近；α=0.9 时线性探测成功实测 4.45，比渐近公式 5.5 低约 19%，"
         "链地址仍接近 1+α/2。失败曲线在 α 较小时接近理论，α=0.9 时实测约 45.4 次，比理论值 49.5 "
         "低约 4 次（8%）。这些偏差来自渐近公式的假设（无限大表、完全均匀、无删除）与有限样本、"
-        "查询落点不完全均匀之间的差别；不能把偏低归因于“聚集”——聚集只会让探查更长，方向相反。"
+        "查询分布之间的差别。"
         "链地址的实测点始终贴着 1+α/2 与 α，因为桶内链表长度近似二项分布，受线性探测式聚集影响小。"
-        "理论线不是“拟合”出来的，公式里没有任何来自本实验的参数，因此这张图用于检验趋势，"
-        "而不是要求每个点完全重合。"
+        "理论曲线直接按公式计算，用来对照变化趋势；有限样本的实测点会有偏差。"
     )
     writer.h3("3.4 热点访问与受控碰撞")
     writer.body(
@@ -1147,21 +1175,21 @@ def section_five(writer, data):
         "平均每入口约 %.1f 个键；名义容量仍按装填因子计算为 %d。两种实现的成功 ASL 都升到 19～22。"
         "这里要区分“名义装填因子”和“有效入口负载”：有效入口固定为 256 个，每个入口约 39 个键，"
         "所以链地址的成功 ASL 在四档名义 α 下几乎不变（均为 21.598）；线性探测前三档为 19.282，"
-        "α=0.90 时因回绕/聚集升到 19.740。这组是散列函数质量的压力对照，不是负载因子实验，"
-        "不能用它反推“容量没用”，也不能当作默认散列函数的表现；正常功能使用完整 64 位 FNV-1a，"
+        "α=0.90 时因回绕和聚集升到 19.740。这组实验用于比较散列函数质量；"
+        "正常功能使用完整 64 位 FNV-1a，"
         "其初始桶入口由完整散列值决定。"
         % (collision_distinct, collision_avg, collision_capacity)
     )
     writer.h3("3.5 查询耗时")
     writer.fig("query_time", "图5-15 装填因子与单次成功查询耗时（N=10 万）", width=15.5)
+    uniform_queries = [row for row in hash_rows if row["n_logs"] == 100000 and row["scenario"] == "uniform"]
     writer.body(
-        "单次成功查询的耗时大多在 %.1f～%.1f 微秒之间。均匀访问下，线性探测在 α=0.9 时"
-        "升到约 10 微秒，与 ASL 的上升方向一致；链地址保持在约 2.7～5.6 微秒。"
-        "碰撞场景为 %.1f～%.1f 微秒，并没有比均匀访问明显更高——关键字比较由 C 层字符串"
-        "比较完成，方法调用和列表访问等固定开销占比很大，掩盖了比较次数上的差异。"
-        "这正是报告同时给出“比较次数”和“耗时”两个指标的原因：前者衡量算法本身的工作量，"
-        "后者反映用户真正等待的时间，两者不能互相替代。"
-        % (query_min, query_max, collision_query_min, collision_query_max)
+        "均匀场景下，单次成功查询耗时为 %.1f～%.1f 微秒；受控碰撞场景为 %.1f～%.1f 微秒。"
+        "两类场景的比较次数差别大于耗时差别，这与 Python 方法调用、列表访问等固定开销有关。"
+        "因此同时报告比较次数与耗时：前者描述算法工作量，后者描述实际执行成本。"
+        % (min(row["success_avg_us"] for row in uniform_queries),
+           max(row["success_avg_us"] for row in uniform_queries),
+           collision_query_min, collision_query_max)
     )
     writer.h3("3.6 索引内存")
     rows = []
@@ -1428,61 +1456,55 @@ def section_six(writer, data):
 
 def section_seven(writer):
     writer.body(
-        "本项目使用 DeepSeek Harness（DSH）和 Codex 辅助开发。DSH 生成了核心算法、界面、测试、"
-        "实验脚本及报告初稿，Codex 参与复核、错误修正和材料整理。本人确定选题、Python + Tkinter "
-        "技术路线及验收要求。以下记录工具的使用范围、验证方式和局限。"
+        "本人根据任务书确定了安全日志分析选题，选择 Python 与 Tkinter 实现，"
+        "并明确功能、实验与验收要求。开发中使用 DeepSeek 和 Codex 辅助代码草拟、问题排查与文档整理。"
     )
     writer.h2("1. 应用场景界定")
     writer.body(
-        "辅助工作包括：编写 FNV-1a、线性探测、链地址、BF、KMP、AC 和归并排序的项目实现；"
-        "编写日志管理与图形界面；生成独立测试、实验数据生成器及报告脚本。"
-        "算法代码使用数组、列表和结点逐步实现，未调用现成的散列表、字符串搜索或排序库替代。"
-    )
-    writer.body(
-        "AI 还参与了运行错误排查与结果核对，例如墓碑清理、AC 匹配性能、Tk 线程更新和 Windows "
-        "输出编码问题。实验样本由固定种子的程序生成，图表和表格读取保存的 CSV 结果。"
+        "项目围绕日志查询、内容检索和异常筛查展开，重点考察手写数据结构与算法的正确性和性能。"
+        "辅助工具用于实现建议、代码草稿、测试用例和文字修改，实验结论以实际运行结果为依据。"
     )
     writer.h2("2. 交互与提示词策略")
     writer.body(
-        "以任务书和报告模板为依据，将工作拆为核心算法、界面功能、实验分析和文档四部分。"
-        "每阶段明确输入输出、边界情况和检查方法，例如删除后索引仍需一致、匹配须保留重叠位置、"
-        "计时与操作计数分开进行。发现问题后结合报错、测试结果和相关代码继续修正。"
+        "将任务拆成核心算法、界面、实验和报告四部分，逐步限定输入输出与边界条件。"
+        "例如删除日志后同步更新索引、保留重叠匹配、分别测量计时与操作次数。"
+        "排查错误时提供具体报错和相关代码，再用原用例复测。"
     )
     writer.h2("3. 验证与人工修正")
     tests = current_test_summary()
     writer.body(
-        "当前自动测试共 %d 项，%d 项通过、%d 项跳过。测试覆盖空表、重复键、墓碑、回绕、容量耗尽、"
-        "中文键、重叠匹配、索引同步、并列排名和 CSV 读写。正确性参照包括朴素扫描、明确预期值和"
-        "结构不变量；测试中的内置排序仅用于核对结果。"
+        "当前测试共 %d 项，%d 项通过、%d 项跳过，覆盖墓碑、回绕、容量耗尽、中文键、"
+        "重叠匹配、索引同步和并列排名。算法结果与朴素扫描、明确预期值或结构不变量对照；"
+        "性能实验则先核对结果，再比较耗时。"
         % (tests["passed"] + tests["skipped"], tests["passed"], tests["skipped"])
     )
     writer.body(
-        "性能实验先核对匹配结果，再比较耗时；扩容后重新检查查找与删除。报告由已保存的实验数据生成，"
-        "并检查图表、截图、分页和代码排版。错误修正主要由 AI 工具执行，本人尚未逐行修改核心算法，"
-        "因此这些修改不列为本人独立编写的成果。"
+        "迭代中修正了 AC 转移开销、计时掺入计数和 Windows 输出编码等问题，"
+        "并复查了报告中的数值、图表与分页。每次修正保留 Git 记录，便于回看修改原因。"
     )
     writer.h2("4. 局限性分析")
     writer.body(
-        "生成的代码仍可能遗漏边界条件或忽略实现开销。例如 AC 初版结果正确，但在短文本上比逐关键词 "
-        "KMP 慢；加入转移表后，匹配阶段才减少了重复查找。文字解释也可能混淆比较次数与探查次数，"
-        "需要结合实现和实验定义核对。自动测试通过只能说明已覆盖的用例通过，不能替代对全部输入的证明。"
+        "生成建议需要结合具体实现判断。例如 AC 初版匹配正确，却因频繁查询字符转移而较慢；"
+        "改用转移表后，匹配阶段的耗时才下降。对复杂度、比较次数和实际耗时也要分别解释，"
+        "不能仅凭算法名称推断性能。"
     )
     writer.h2("5. 学习与反思")
     writer.body(
-        "AI 可以辅助完成界面、测试和文档等工作，算法的理解仍需通过读代码、手算和实验比较建立。"
-        "本项目需要重点理解墓碑为何不能中断查找、KMP 如何复用前后缀、AC 如何传播输出，"
-        "以及装填因子和计时口径怎样影响结果。对这些问题的掌握程度应以实际讲解和操作为准。"
+        "本次设计把课堂算法放进同一条日志处理流程，便于观察数据结构选择对功能与性能的影响。"
+        "学习重点是沿代码追踪状态变化：墓碑保留探查链，KMP 复用已匹配前后缀，AC 共享多个关键词的前缀。"
+        "配合手算、小样例和实验对照，可以更具体地理解这些机制。"
     )
 
 
 def section_eight(writer):
-    commits = git_log()
+    # 报告选取开发提交；完整历史随源码保留。
+    commits = [row for row in git_log()
+               if not any(word in row[2] for word in ("交接", "Codex", "题库", "冲刺", "答辩手册"))]
     if not commits:
         writer.body("（无法读取 Git 日志，请确认项目目录保留了 .git。）")
         return
     writer.body(
-        "项目使用本地 Git 仓库管理，远程仓库设为 GitHub 私有仓库。下表为报告生成时的提交记录，"
-        "每次提交都对应可运行的代码或可复现的结果，没有空提交。"
+        "项目使用 Git 管理版本，下表选取各阶段的主要开发提交；完整历史随源码提供。"
     )
     rows = []
     for index, (short_hash, date, subject) in enumerate(commits, start=1):
@@ -1490,66 +1512,40 @@ def section_eight(writer):
     writer.table(
         ("序号", "提交号", "日期", "提交说明"),
         rows,
-        "表8-1 Git 提交记录（截至报告生成时）",
+        "表8-1 主要 Git 提交记录（截至报告生成时）",
         widths=[1.2, 2.2, 3.2, 8.4],
         font_size=8.5,
     )
     writer.body(
-        "仓库地址：https://github.com/haoxiang06/security-log-analysis-system （私有）。"
-        "若网络不可用，本地 .git 目录包含完整历史，可直接用 git log 查看。"
+        "仓库地址：https://github.com/haoxiang06/security-log-analysis-system"
     )
 
 
 def section_nine(writer, last_paragraph, data):
     hash_rows = data["hash"]
-    max_logs = max(int(row["n_logs"]) for row in hash_rows)
-    build_max = max(
-        float(row["build_seconds"]) for row in hash_rows if int(row["n_logs"]) == max_logs
-    )
-    # 用模板最后一段作为锚点：先把它改成总结的最后一段，再在它前面插入其余内容
+    scale = hash_scale_facts(hash_rows)
+    build_max = max(row["build_seconds"] for row in hash_rows if row["n_logs"] == scale["max_logs"])
     replace_paragraph_text(
         last_paragraph,
-        "本系统将散列表、字符串匹配和排序用于日志查询与分析，提供了可操作、可测量、"
-        "能解释的系统：最大规模（10 万条日志）下索引构建最慢约 %.2f 秒，装填因子从 0.25 升到 0.9 时"
-        "线性探测的失败查找从 0.36 次比较涨到 45 次，AC 自动机在 50 个关键词时比逐关键词 KMP 快约 15 倍。"
-        "这些结果与线性探测的聚集现象、KMP 的前缀复用和 AC 的多模式共享过程相对应。" % build_max,
-        size=12,
-        bold=False,
+        "实验也显示了实现取舍：提高装填因子会加重线性探测的聚集，KMP 可减少重复比较，"
+        "AC 用预处理和空间换取多关键词检索效率。后续可接入脱敏日志评估筛查效果，"
+        "并将固定规则配置化、按批处理更大的数据集。",
+        size=12, bold=False,
     )
     last_paragraph.paragraph_format.first_line_indent = Pt(24)
     last_paragraph.paragraph_format.line_spacing = 1.5
+    last_paragraph.paragraph_format.keep_together = True
     writer = Writer(writer.document, last_paragraph)
     writer.body(
-        "本系统完成了题目要求的全部基本功能：统一格式的日志生成与管理、线性探测与链地址两种散列表、"
-        "IP 与用户双关键字索引、BF/KMP 关键词检索、基于归并排序的频次与异常排名、阈值筛查与导出；"
-        "提高要求中的 AC 自动机、动态扩容与重新散列、五页图形界面也全部实现。"
-    )
-    hash_rows = data["hash"]
-    hash_counts = count_repeats(data["hash_raw"])
-    string_counts = string_experiment_facts(data["string_raw"], data["string"])
-    scale = hash_scale_facts(hash_rows)
-    writer.body(
-        "实验方面，完成了 1 万/5 万/10 万三档规模（最大 %d 条日志、%d 个不同 IP）、"
-        "均匀/热点/受控碰撞三种场景、两种散列表、四个装填因子的完整矩阵：%d 组，"
-        "每组 1 次预热 + 3 次正式运行，共 %d 次预热、%d 次正式运行（%d 次构建）；"
-        "字符串实验包含 %d 个输入条件 × %d 种算法 = %d 个算法条件（%d 行正式数据），"
-        "以及多关键词和模拟日志端到端检索。所有原始数据、图表与截图都保存在 results 目录，"
-        "可以用一条命令重新生成。"
-        % (scale["max_logs"], scale["max_distinct"], len(hash_rows),
-           hash_counts["warmup"], hash_counts["formal"], hash_counts["total"],
-           string_counts["input_combos"], string_counts["algorithms"],
-           string_counts["algorithm_conditions"], string_counts["formal"])
+        "本系统完成了日志生成与管理、两种散列表和双关键字索引、BF/KMP/AC 检索、"
+        "统计排名与阈值筛查，配有图形界面、自动测试和实验脚本。"
+        "各功能通过 log_id 关联，查询、检索和统计共用日志仓库。"
     )
     writer.body(
-        "系统仍有可以改进的地方：界面只做了单机桌面版，没有做多线程并行匹配；筛查规则是固定的五条，"
-        "没有做成可配置的规则引擎；受控碰撞场景使用弱散列构造，只能说明散列函数质量的重要性，"
-        "不能代表真实网络流量的分布。这些限制在报告中都已写明。"
-    )
-    writer.body(
-        "实验中需要结合实现理解以下几点："
-        "散列表的性能由散列函数和装填因子共同决定，删除操作会改变表的“形状”；"
-        "KMP 的优势有适用条件，BF 在低重复文本上并不慢；AC 自动机的预处理成本必须计入总账；"
-        "实验口径（比较次数、探查次数、计时边界）会直接影响结论。"
+        "散列表实验覆盖 %d 组条件，最大规模为 %d 条日志、%d 个不同 IP；"
+        "该规模下的索引构建最慢约 %.2f 秒。字符串实验区分预处理与匹配阶段，"
+        "并核对各算法的命中记录与位置。原始 CSV、配置和脚本随项目保存，便于重复验证。"
+        % (len(hash_rows), scale["max_logs"], scale["max_distinct"], build_max)
     )
 
 

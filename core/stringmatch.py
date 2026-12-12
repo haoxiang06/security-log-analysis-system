@@ -5,7 +5,7 @@
 * 文本与关键词都按 Python 的字符（code point）处理，中文、英文、混合文本等价，
   返回的匹配起点是从 0 开始的字符下标，不是字节下标。
 * 返回所有匹配起点，允许重叠。例如 text="aaaa"、pattern="aa" 返回 [0, 1, 2]。
-* 空关键词直接抛 ValueError（否则会无限匹配），空文本返回空列表。
+* 空关键词抛 ValueError，避免没有实际检索意义的匹配；空文本返回空列表。
 * 字符比较次数只统计"文本字符与关键词字符的相等/不等比较"，预处理与搜索分开计数。
   KMP 建立前缀表时比较的是关键词内部的字符，单独返回，不混进搜索阶段的计数。
 """
@@ -49,7 +49,8 @@ def bf_search(text, pattern, count_compares=True):
 def build_prefix_table(pattern, count_compares=True):
     """构造 KMP 的前缀表（最长相等前后缀长度）。
 
-    table[i] 表示 pattern[0..i] 的最长相等前缀（不含自身）长度。
+    table[i] 表示 pattern[0..i] 的最长相等真前缀与真后缀的长度。
+    例如 ababa 的前缀 aba 与后缀 aba 相同，对应长度为 3。
     返回 (table, compare_count)。预处理是 O(m)。
     """
     if not isinstance(pattern, str):
@@ -108,7 +109,7 @@ def kmp_search(text, pattern, prefix_table=None, count_compares=True):
                 # 保留末尾能复用的前缀，继续找重叠匹配，如 aaaa 中的 aa。
                 matched = prefix_table[matched - 1]
         elif matched > 0:
-            # 已匹配的后缀可以作为新前缀，文本下标 index 不必后退。
+            # 复用已匹配部分的后缀；index 保持不动，再比较当前文本字符。
             matched = prefix_table[matched - 1]
         else:
             index += 1

@@ -80,6 +80,7 @@ class LogStore:
             if self._records[position].log_id == log_id:
                 del self._records[position]
                 break
+        # log_id 是稳定标识，不随列表删除后的下标变化而重新编号。
         self._by_id.remove(str(log_id))
         self.index.remove(record)
         return True
